@@ -38,3 +38,101 @@ scope TestSingle10000:
   definition computation.adjusted_gross_income equals $10,000
   assertion computation.income_tax = $0
 ```
+
+## Seniors and blindness — end to end
+
+Same cases as the senior taxable income tests in
+`taxable_income_tests.catala_en`. Expected tax is read from the 2025 Tax
+Table (`sources/2025/p1040-2025.pdf`; columns: At least | But less than |
+Single | Married filing jointly | Married filing separately | Head of
+household), or computed by hand from Rev. Proc. 2024-40 when taxable income
+is $100,000 or more. Expected amounts were approved by the project owner and
+must not be changed. If a test fails, fix the code, not the test.
+
+```catala
+#[test]
+declaration scope TestSingleAge66Agi50000:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSingleAge66Agi50000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.adjusted_gross_income equals $50,000
+  definition computation.taxpayer_age_65_or_older equals true
+  assertion computation.taxable_income = $26,250
+  # Tax Table page 5, row: 26,250  26,300  2,915  2,676  2,915  2,813
+  # -> Single: $2,915
+  assertion computation.income_tax = $2,915
+
+#[test]
+declaration scope TestJointBothAge66Agi100000:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestJointBothAge66Agi100000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.adjusted_gross_income equals $100,000
+  definition computation.taxpayer_age_65_or_older equals true
+  definition computation.spouse_age_65_or_older equals true
+  assertion computation.taxable_income = $53,300
+  # Tax Table page 8, row: 53,300  53,350  6,646  5,922  6,646  6,059
+  # -> Married filing jointly: $5,922
+  assertion computation.income_tax = $5,922
+
+#[test]
+declaration scope TestSingleAge66Agi85000:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSingleAge66Agi85000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.adjusted_gross_income equals $85,000
+  definition computation.taxpayer_age_65_or_older equals true
+  assertion computation.taxable_income = $61,850
+  # Tax Table page 9, row: 61,850  61,900  8,527  6,948  8,527  7,085
+  # -> Single: $8,527
+  assertion computation.income_tax = $8,527
+
+#[test]
+declaration scope TestSingleAge40BlindAgi50000:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSingleAge40BlindAgi50000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.adjusted_gross_income equals $50,000
+  definition computation.taxpayer_blind equals true
+  assertion computation.taxable_income = $32,250
+  # Tax Table page 6, row: 32,250  32,300  3,635  3,396  3,635  3,533
+  # -> Single: $3,635
+  assertion computation.income_tax = $3,635
+
+#[test]
+declaration scope TestSeparateAge66Agi50000:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSeparateAge66Agi50000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.adjusted_gross_income equals $50,000
+  definition computation.taxpayer_age_65_or_older equals true
+  assertion computation.taxable_income = $32,650
+  # Tax Table page 6, row: 32,650  32,700  3,683  3,444  3,683  3,581
+  # -> Married filing separately: $3,683
+  assertion computation.income_tax = $3,683
+
+#[test]
+declaration scope TestSingleAge66Agi175000:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSingleAge66Agi175000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.adjusted_gross_income equals $175,000
+  definition computation.taxpayer_age_65_or_older equals true
+  assertion computation.taxable_income = $157,250
+  # Over $100,000: Rev. Proc. 2024-40 Table 3, "Over $103,350 but not over
+  # $197,300: $17,651 plus 24% of the excess over $103,350".
+  # $17,651 + 24% x ($157,250 - $103,350) = $17,651 + $12,936 = $30,587
+  assertion computation.income_tax = $30,587
+```
