@@ -1,0 +1,39 @@
+# Tests — income tax, tax year 2025
+
+> Using Tax_brackets
+
+> Using Standard_deduction
+
+Expected amounts are read from the 2025 Tax Table, saved as
+`sources/2025/p1040-2025.pdf` (retrieved 2026-12-05 from
+https://www.irs.gov/pub/irs-prior/p1040--2025.pdf). Columns: At least | But
+less than | Single | Married filing jointly | Married filing separately |
+Head of household.
+
+```catala
+#[test]
+declaration scope TestSingle34250:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle34250:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $34,250
+  # 2025 Tax Table, page 6, row:
+  # 34,250  34,300  3,875  3,636  3,875  3,773  -> Single: $3,875
+  assertion computation.tax = $3,875
+
+#[test]
+declaration scope TestJoint68500:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint68500:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $68,500
+  # 2025 Tax Table, page 10, row:
+  # 68,500  68,550  9,990  7,746  9,990  8,251  -> Married filing jointly: $7,746
+  assertion computation.tax = $7,746
+```

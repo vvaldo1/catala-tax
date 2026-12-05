@@ -1,0 +1,215 @@
+# Income tax rate tables — tax year 2025
+
+> Module Tax_brackets
+
+> Using Standard_deduction
+
+Sources:
+
+- 26 U.S.C. § 1(j), as saved in `sources/2025/26-usc-1.txt`
+  (retrieved 2026-12-05 from https://uscode.house.gov/us/usc/t26/s1/).
+- Rev. Proc. 2024-40, section 2.01, as saved in `sources/2025/rp-24-40.pdf`
+  (from https://www.irs.gov/pub/irs-drop/rp-24-40.pdf).
+
+Scope of this file: the regular income tax on taxable income for individuals,
+using the 2025 rate tables. Not covered: estates and trusts (§ 1(j)(2)(E),
+Rev. Proc. 2024-40 Table 5), the capital gains rates (§ 1(h) and § 1(j)(5)),
+the kiddie tax (§ 1(g)), and the IRS Tax Table, which rounds results to whole
+dollars over $50 income ranges (see the note at the end).
+
+## Declarations
+
+```catala-metadata
+declaration scope IncomeTax:
+  input filing_status content Standard_deduction.FilingStatus
+  input taxable_year content integer
+  input taxable_income content money
+  output tax content money
+```
+
+The 2025 tables below are only valid for taxable years beginning in 2025.
+
+```catala
+scope IncomeTax:
+  assertion taxable_year = 2025
+```
+
+## 26 U.S.C. § 1(j) — Modifications for taxable years beginning after 2017
+
+(1) In general. In the case of a taxable year beginning after December 31,
+2017—
+(A) subsection (i) shall not apply, and
+(B) this section (other than subsection (i)) shall be applied as provided in
+paragraphs (2) through (6).
+
+(2) Rate tables. [Subparagraphs (A) through (D) give tables for married
+individuals filing joint returns and surviving spouses, heads of households,
+unmarried individuals, and married individuals filing separate returns. Each
+is applied "in lieu of the table contained in subsection (a)", (b), (c), or
+(d), respectively. The dollar amounts in those tables are the 2018 amounts.]
+
+(3) Adjustments.
+(A) No adjustment in 2018. The tables contained in paragraph (2) shall apply
+without adjustment for taxable years beginning after December 31, 2017, and
+before January 1, 2019.
+(B) Subsequent years. For taxable years beginning after December 31, 2018,
+the Secretary shall prescribe tables which shall apply in lieu of the tables
+contained in paragraph (2) in the same manner as under paragraphs (1) and (2)
+of subsection (f) [...].
+
+Under § 1(j)(3)(B), the tables that apply for 2025 are the ones the Secretary
+prescribed in Rev. Proc. 2024-40, section 2.01. The 2018 dollar amounts of
+§ 1(j)(2) are therefore not encoded here; the 2025 tables are.
+
+## Rev. Proc. 2024-40, section 2.01 — Tax Rate Tables
+
+.01 Tax Rate Tables. For taxable years beginning in 2025, the tax rate tables
+under § 1 are as follows:
+
+### TABLE 1, Section 1(j)(2)(A) — Married Individuals Filing Joint Returns and Surviving Spouses
+
+| If Taxable Income Is:                     | The Tax Is:                                       |
+|-------------------------------------------|---------------------------------------------------|
+| Not over $23,850                          | 10% of the taxable income                         |
+| Over $23,850 but not over $96,950         | $2,385 plus 12% of the excess over $23,850        |
+| Over $96,950 but not over $206,700        | $11,157 plus 22% of the excess over $96,950       |
+| Over $206,700 but not over $394,600       | $35,302 plus 24% of the excess over $206,700      |
+| Over $394,600 but not over $501,050       | $80,398 plus 32% of the excess over $394,600      |
+| Over $501,050 but not over $751,600       | $114,462 plus 35% of the excess over $501,050     |
+| Over $751,600                             | $202,154.50 plus 37% of the excess over $751,600  |
+
+```catala
+scope IncomeTax:
+  definition tax
+  under condition
+    filing_status with pattern
+      Standard_deduction.FilingStatus.MarriedFilingJointly or
+    filing_status with pattern
+      Standard_deduction.FilingStatus.SurvivingSpouse
+  consequence equals
+    if taxable_income <= $23,850 then
+      taxable_income * 10%
+    else if taxable_income <= $96,950 then
+      $2,385 + (taxable_income - $23,850) * 12%
+    else if taxable_income <= $206,700 then
+      $11,157 + (taxable_income - $96,950) * 22%
+    else if taxable_income <= $394,600 then
+      $35,302 + (taxable_income - $206,700) * 24%
+    else if taxable_income <= $501,050 then
+      $80,398 + (taxable_income - $394,600) * 32%
+    else if taxable_income <= $751,600 then
+      $114,462 + (taxable_income - $501,050) * 35%
+    else
+      $202,154.50 + (taxable_income - $751,600) * 37%
+```
+
+### TABLE 2, Section 1(j)(2)(B) — Heads of Households
+
+| If Taxable Income Is:                     | The Tax Is:                                       |
+|-------------------------------------------|---------------------------------------------------|
+| Not over $17,000                          | 10% of the taxable income                         |
+| Over $17,000 but not over $64,850         | $1,700 plus 12% of the excess over $17,000        |
+| Over $64,850 but not over $103,350        | $7,442 plus 22% of the excess over $64,850        |
+| Over $103,350 but not over $197,300       | $15,912 plus 24% of the excess over $103,350      |
+| Over $197,300 but not over $250,500       | $38,460 plus 32% of the excess over $197,300      |
+| Over $250,500 but not over $626,350       | $55,484 plus 35% of the excess over $250,500      |
+| Over $626,350                             | $187,031.50 plus 37% of the excess over $626,350  |
+
+```catala
+scope IncomeTax:
+  definition tax
+  under condition
+    filing_status with pattern Standard_deduction.FilingStatus.HeadOfHousehold
+  consequence equals
+    if taxable_income <= $17,000 then
+      taxable_income * 10%
+    else if taxable_income <= $64,850 then
+      $1,700 + (taxable_income - $17,000) * 12%
+    else if taxable_income <= $103,350 then
+      $7,442 + (taxable_income - $64,850) * 22%
+    else if taxable_income <= $197,300 then
+      $15,912 + (taxable_income - $103,350) * 24%
+    else if taxable_income <= $250,500 then
+      $38,460 + (taxable_income - $197,300) * 32%
+    else if taxable_income <= $626,350 then
+      $55,484 + (taxable_income - $250,500) * 35%
+    else
+      $187,031.50 + (taxable_income - $626,350) * 37%
+```
+
+### TABLE 3, Section 1(j)(2)(C) — Unmarried Individuals (other than Surviving Spouses and Heads of Households)
+
+| If Taxable Income Is:                     | The Tax Is:                                       |
+|-------------------------------------------|---------------------------------------------------|
+| Not over $11,925                          | 10% of the taxable income                         |
+| Over $11,925 but not over $48,475         | $1,192.50 plus 12% of the excess over $11,925     |
+| Over $48,475 but not over $103,350        | $5,578.50 plus 22% of the excess over $48,475     |
+| Over $103,350 but not over $197,300       | $17,651 plus 24% of the excess over $103,350      |
+| Over $197,300 but not over $250,525       | $40,199 plus 32% of the excess over $197,300      |
+| Over $250,525 but not over $626,350       | $57,231 plus 35% of the excess over $250,525      |
+| Over $626,350                             | $188,769.75 plus 37% of the excess over $626,350  |
+
+```catala
+scope IncomeTax:
+  definition tax
+  under condition
+    filing_status with pattern Standard_deduction.FilingStatus.Single
+  consequence equals
+    if taxable_income <= $11,925 then
+      taxable_income * 10%
+    else if taxable_income <= $48,475 then
+      $1,192.50 + (taxable_income - $11,925) * 12%
+    else if taxable_income <= $103,350 then
+      $5,578.50 + (taxable_income - $48,475) * 22%
+    else if taxable_income <= $197,300 then
+      $17,651 + (taxable_income - $103,350) * 24%
+    else if taxable_income <= $250,525 then
+      $40,199 + (taxable_income - $197,300) * 32%
+    else if taxable_income <= $626,350 then
+      $57,231 + (taxable_income - $250,525) * 35%
+    else
+      $188,769.75 + (taxable_income - $626,350) * 37%
+```
+
+### TABLE 4, Section 1(j)(2)(D) — Married Individuals Filing Separate Returns
+
+| If Taxable Income Is:                     | The Tax Is:                                       |
+|-------------------------------------------|---------------------------------------------------|
+| Not over $11,925                          | 10% of the taxable income                         |
+| Over $11,925 but not over $48,475         | $1,192.50 plus 12% of the excess over $11,925     |
+| Over $48,475 but not over $103,350        | $5,578.50 plus 22% of the excess over $48,475     |
+| Over $103,350 but not over $197,300       | $17,651 plus 24% of the excess over $103,350      |
+| Over $197,300 but not over $250,525       | $40,199 plus 32% of the excess over $197,300      |
+| Over $250,525 but not over $375,800       | $57,231 plus 35% of the excess over $250,525      |
+| Over $375,800                             | $101,077.25 plus 37% of the excess over $375,800  |
+
+```catala
+scope IncomeTax:
+  definition tax
+  under condition
+    filing_status with pattern
+      Standard_deduction.FilingStatus.MarriedFilingSeparately
+  consequence equals
+    if taxable_income <= $11,925 then
+      taxable_income * 10%
+    else if taxable_income <= $48,475 then
+      $1,192.50 + (taxable_income - $11,925) * 12%
+    else if taxable_income <= $103,350 then
+      $5,578.50 + (taxable_income - $48,475) * 22%
+    else if taxable_income <= $197,300 then
+      $17,651 + (taxable_income - $103,350) * 24%
+    else if taxable_income <= $250,525 then
+      $40,199 + (taxable_income - $197,300) * 32%
+    else if taxable_income <= $375,800 then
+      $57,231 + (taxable_income - $250,525) * 35%
+    else
+      $101,077.25 + (taxable_income - $375,800) * 37%
+```
+
+## Note: rate tables versus the IRS Tax Table
+
+This file computes tax from the rate tables exactly, to the cent. Form 1040
+filers with taxable income under $100,000 generally look up their tax in the
+IRS Tax Table instead (`sources/2025/p1040-2025.pdf`), which lists one
+whole-dollar amount per $50 range of taxable income. The two can differ by a
+few dollars. The Tax Table is not modeled here.
