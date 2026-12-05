@@ -45,3 +45,52 @@ scope TestSingle10000:
   # "If zero or less, enter -0-."
   assertion computation.taxable_income = $0
 ```
+
+## Seniors (additional standard deduction and deduction for seniors)
+
+Expected amounts were given by the project owner and must not be changed.
+If a test fails, fix the code, not the test. Hand check:
+AGI − basic standard deduction − additional amounts (§ 63(f), Rev. Proc.
+2024-40 § 2.15(3)) − senior deduction (§ 151(d)(5)(C)).
+
+```catala
+#[test]
+declaration scope TestSingleAge66Agi50000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestSingleAge66Agi50000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $50,000
+  definition computation.taxpayer_age_65_or_older equals true
+  # $50,000 - $15,750 - $2,000 - $6,000
+  assertion computation.taxable_income = $26,250
+
+#[test]
+declaration scope TestJointBothAge66Agi100000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestJointBothAge66Agi100000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $100,000
+  definition computation.taxpayer_age_65_or_older equals true
+  definition computation.spouse_age_65_or_older equals true
+  # $100,000 - $31,500 - 2 x $1,600 - 2 x $6,000
+  assertion computation.taxable_income = $53,300
+
+#[test]
+declaration scope TestSingleAge66Agi85000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestSingleAge66Agi85000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $85,000
+  definition computation.taxpayer_age_65_or_older equals true
+  # $85,000 - $15,750 - $2,000 - ($6,000 - 6% x ($85,000 - $75,000))
+  assertion computation.taxable_income = $61,850
+```

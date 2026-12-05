@@ -1,0 +1,32 @@
+Document: Rev. Proc. 2024-40, section 2.15 "Standard Deduction" (excerpt)
+Source: https://www.irs.gov/pub/irs-drop/rp-24-40.pdf
+Full document saved alongside as: rp-24-40.pdf
+Page: 12
+Retrieved: 2026-12-05
+Note: The 2025 basic standard deduction amounts in paragraph (1) were
+later increased by Public Law 119-21, section 70102 (now 26 U.S.C.
+63(c)(7)(A): $15,750 / $23,625, and $31,500 for joint returns).
+========================================================================
+
+.15 Standard Deduction.
+
+(1) In general. For taxable years beginning in 2025, the standard deduction
+amounts under § 63(c)(2) are as follows:
+
+Filing Status                                                     Standard Deduction
+Married Individuals Filing Joint Returns and Surviving Spouses
+  (§ 1(j)(2)(A))                                                  $30,000
+Heads of Households (§ 1(j)(2)(B))                                $22,500
+Unmarried Individuals (other than Surviving Spouses and Heads of
+  Households) (§ 1(j)(2)(C))                                      $15,000
+Married Individuals Filing Separate Returns (§ 1(j)(2)(D))        $15,000
+
+(2) Dependent. For taxable years beginning in 2025, the standard deduction
+amount under § 63(c)(5) for an individual who may be claimed as a dependent
+by another taxpayer cannot exceed the greater of (1) $1,350, or (2) the sum
+of $450 and the individual's earned income.
+
+(3) Aged or blind. For taxable years beginning in 2025, the additional
+standard deduction amount under § 63(f) for the aged or the blind is $1,600.
+The additional standard deduction amount is increased to $2,000 if the
+individual is also unmarried and not a surviving spouse.

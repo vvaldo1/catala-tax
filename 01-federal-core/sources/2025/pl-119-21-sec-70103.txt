@@ -1,0 +1,86 @@
+Document: Public Law 119-21 (H.R. 1, July 4, 2025), section 70103
+          "Termination of deduction for personal exemptions other than
+          temporary senior deduction" (adds 26 U.S.C. 151(d)(5)(C))
+Source: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+Statutes at Large: 139 Stat. 159-160
+Retrieved: 2026-12-05
+Note: Verbatim text of the section as published by GPO, including GPO's
+page and <<NOTE>> markers.
+========================================================================
+
+SEC. 70103. TERMINATION OF DEDUCTION FOR PERSONAL EXEMPTIONS OTHER 
+                            THAN TEMPORARY SENIOR DEDUCTION.
+
+    (a) In General.--Section 151(d)(5) is amended--.
+            (1) by striking ``2018 through 2025'' in the heading and 
+        inserting ``beginning after 2017'',
+            (2) by striking ``, and before January 1, 2026'', and
+            (3) by adding at the end the following new subparagraph:
+                    ``(C) <<NOTE: Definitions.>> Deduction for 
+                seniors.--
+                          ``(i) <<NOTE: Effective date.>> In general.--
+                      In the case of a taxable year beginning before 
+                      January 1, 2029, there shall be allowed a 
+                      deduction in an amount equal to $6,000 for each 
+                      qualified individual with respect to the taxpayer.
+                          ``(ii) Qualified individual.--For purposes of 
+                      clause (i), the term `qualified individual' 
+                      means--
+                                    ``(I) the taxpayer, if the taxpayer 
+                                has attained age 65 before the close of 
+                                the taxable year, and
+                                    ``(II) in the case of a joint 
+                                return, the taxpayer's spouse, if such 
+                                spouse has attained age 65 before the 
+                                close of the taxable year.
+                          ``(iii) Limitation based on modified adjusted 
+                      gross income.--
+                                    ``(I) In general.--In the case of 
+                                any taxpayer for any taxable year, the 
+                                $6,000 amount in clause (i) shall be 
+                                reduced (but not below zero) by 6 
+                                percent of so much of the taxpayer's 
+                                modified adjusted gross income as 
+                                exceeds $75,000 ($150,000 in the case of 
+                                a joint return).
+                                    ``(II) Modified adjusted gross 
+                                income.--For purposes of this clause, 
+                                the term `modified adjusted gross 
+                                income' means the adjusted gross income 
+                                of the taxpayer for the taxable year 
+                                increased by any amount excluded from 
+                                gross income under section 911, 931, or 
+                                933.
+                          ``(iv) Social security number required.--
+                                    ``(I) In general.--Clause (i) shall 
+                                not apply with respect to a qualified 
+                                individual unless the taxpayer includes 
+                                such qualified individual's social 
+                                security number on the return of tax for 
+                                the taxable year.
+                                    ``(II) Social security number.--For 
+                                purposes of subclause (I), the term 
+                                `social security number' has the meaning 
+                                given such term in section 24(h)(7).
+                          ``(v) <<NOTE: Applicability.>> Married 
+                      individuals.--If the taxpayer is a married 
+                      individual (within the meaning of section
+
+[[Page 139 STAT. 160]]
+
+                      7703), this subparagraph shall apply only if the 
+                      taxpayer and the taxpayer's spouse file a joint 
+                      return for the taxable year.''.
+
+    (b) Omission of Correct Social Security Number Treated as 
+Mathematical or Clerical Error.--Section 6213(g)(2) is amended by 
+striking ``and'' at the end of subparagraph (U), by striking the period 
+at the end of subparagraph (V) and inserting ``, and'', and by inserting 
+after subparagraph (V) the following new subparagraph:
+                    ``(W) an omission of a correct social security 
+                number required under section 151(d)(5)(C) (relating to 
+                deduction for seniors).''.
+
+    (c) <<NOTE: 26 USC 151 note.>> Effective Date.--The amendments made 
+by this section shall apply to taxable years beginning after December 
+31, 2024.

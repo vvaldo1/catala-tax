@@ -1,0 +1,139 @@
+# Deduction for seniors — tax year 2025
+
+> Module Senior_deduction
+
+> Using Standard_deduction
+
+Source: 26 U.S.C. § 151(d)(5)(C), as added by Public Law 119-21, section
+70103(a), saved as `sources/2025/pl-119-21-sec-70103.txt` (retrieved
+2026-12-05 from
+https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm;
+139 Stat. 159–160). Under section 70103(c), the amendment applies to taxable
+years beginning after December 31, 2024.
+
+Scope of this file: the $6,000 deduction for each qualified individual aged
+65 or older, with its phase-out, for taxable years beginning in 2025.
+Modified adjusted gross income is taken as an input (see clause (iii)(II)).
+
+## Declarations
+
+```catala-metadata
+declaration scope SeniorDeduction:
+  input filing_status content Standard_deduction.FilingStatus
+  input taxable_year content integer
+  input modified_adjusted_gross_income content money
+  context taxpayer_age_65_or_older content boolean
+  context spouse_age_65_or_older content boolean
+  context taxpayer_ssn_on_return content boolean
+  context spouse_ssn_on_return content boolean
+  internal joint_return content boolean
+  internal number_of_qualified_individuals content integer
+  internal phase_out_threshold content money
+  internal amount_per_qualified_individual content money
+  output senior_deduction content money
+```
+
+Like the other files, this one only models 2025.
+
+```catala
+scope SeniorDeduction:
+  assertion taxable_year = 2025
+
+  definition joint_return equals
+    filing_status with pattern
+      Standard_deduction.FilingStatus.MarriedFilingJointly
+```
+
+The boxes default to "not 65 or older", and the Social Security numbers
+default to being on the return. A caller that knows the taxpayer's situation
+sets them.
+
+```catala
+scope SeniorDeduction:
+  definition taxpayer_age_65_or_older equals false
+  definition spouse_age_65_or_older equals false
+  definition taxpayer_ssn_on_return equals true
+  definition spouse_ssn_on_return equals true
+```
+
+## 26 U.S.C. § 151(d)(5)(C) — Deduction for seniors
+
+(i) In general.—In the case of a taxable year beginning before January 1,
+2029, there shall be allowed a deduction in an amount equal to $6,000 for
+each qualified individual with respect to the taxpayer.
+
+```catala
+scope SeniorDeduction:
+  definition senior_deduction equals $0
+
+  exception definition senior_deduction
+  under condition taxable_year < 2029
+  consequence equals
+    amount_per_qualified_individual
+    * decimal of number_of_qualified_individuals
+```
+
+(ii) Qualified individual.—For purposes of clause (i), the term 'qualified
+individual' means—
+(I) the taxpayer, if the taxpayer has attained age 65 before the close of
+the taxable year, and
+(II) in the case of a joint return, the taxpayer's spouse, if such spouse
+has attained age 65 before the close of the taxable year.
+
+(iv) Social security number required.—
+(I) In general.—Clause (i) shall not apply with respect to a qualified
+individual unless the taxpayer includes such qualified individual's social
+security number on the return of tax for the taxable year.
+
+(v) Married individuals.—If the taxpayer is a married individual (within the
+meaning of section 7703), this subparagraph shall apply only if the taxpayer
+and the taxpayer's spouse file a joint return for the taxable year.
+
+Clauses (ii), (iv) and (v) together decide who counts. Among the filing
+statuses, only married filing separately is a married individual not filing
+jointly, so it gets no deduction. The meaning of "social security number"
+in (iv)(II) (section 24(h)(7)) is not modeled; the input only says whether
+the number is on the return.
+
+```catala
+scope SeniorDeduction:
+  definition number_of_qualified_individuals equals
+    if filing_status with pattern
+      Standard_deduction.FilingStatus.MarriedFilingSeparately
+    then 0
+    else
+      (if taxpayer_age_65_or_older and taxpayer_ssn_on_return
+       then 1 else 0)
+      + (if joint_return and spouse_age_65_or_older and spouse_ssn_on_return
+         then 1 else 0)
+```
+
+(iii) Limitation based on modified adjusted gross income.—
+(I) In general.—In the case of any taxpayer for any taxable year, the $6,000
+amount in clause (i) shall be reduced (but not below zero) by 6 percent of so
+much of the taxpayer's modified adjusted gross income as exceeds $75,000
+($150,000 in the case of a joint return).
+
+The reduction applies to "the $6,000 amount", so on a joint return with two
+qualified individuals each $6,000 is reduced by the same amount.
+
+```catala
+scope SeniorDeduction:
+  definition phase_out_threshold equals
+    if joint_return then $150,000 else $75,000
+
+  definition amount_per_qualified_individual equals
+    Money.positive of (
+      $6,000
+      - (Money.positive of
+           (modified_adjusted_gross_income - phase_out_threshold)) * 6%
+    )
+```
+
+(II) Modified adjusted gross income.—For purposes of this clause, the term
+'modified adjusted gross income' means the adjusted gross income of the
+taxpayer for the taxable year increased by any amount excluded from gross
+income under section 911, 931, or 933.
+
+The exclusions under sections 911, 931 and 933 are not modeled; callers pass
+modified adjusted gross income directly.

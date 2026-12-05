@@ -1,16 +1,22 @@
-# Basic standard deduction — tax year 2025
+# Standard deduction — tax year 2025
 
 > Module Standard_deduction
 
 Source: 26 U.S.C. § 63, as saved in `sources/2025/26-usc-63.txt`
 (retrieved 2026-12-05 from https://uscode.house.gov/us/usc/t26/s63/).
 
-Scope of this file: the basic standard deduction of § 63(c)(2), with the
-amounts substituted by § 63(c)(7)(A), for taxable years beginning in 2025.
-Not covered yet: the additional standard deduction for the aged and blind
-(§ 63(c)(3) and (f)), the limit for dependents (§ 63(c)(5)), individuals not
-eligible for the standard deduction (§ 63(c)(6)), and the inflation
-adjustment for taxable years beginning after 2025 (§ 63(c)(7)(B)(ii)).
+Also: Rev. Proc. 2024-40, section 2.15(3), as saved in
+`sources/2025/rp-24-40-sec-2.15.txt` (excerpt of `sources/2025/rp-24-40.pdf`).
+
+Scope of this file, for taxable years beginning in 2025: the standard
+deduction of § 63(c)(1), made of the basic standard deduction of § 63(c)(2)
+(with the amounts substituted by § 63(c)(7)(A)) and the additional standard
+deduction for the aged and blind of § 63(c)(3) and (f).
+Not covered yet: the limit for dependents (§ 63(c)(5)), individuals not
+eligible for the standard deduction (§ 63(c)(6)), the spouse's additional
+amounts on a separate return (§ 63(f)(1)(B) and (2)(B) via § 151(b)), the
+definition of blindness (§ 63(f)(4)), and the inflation adjustment for
+taxable years beginning after 2025 (§ 63(c)(7)(B)(ii)).
 
 ## Declarations
 
@@ -28,6 +34,20 @@ declaration scope BasicStandardDeduction:
   internal amount_2b content money
   internal amount_2c content money
   output basic_standard_deduction content money
+
+declaration scope StandardDeduction:
+  input filing_status content FilingStatus
+  input taxable_year content integer
+  context taxpayer_age_65_or_older content boolean
+  context taxpayer_blind content boolean
+  context spouse_age_65_or_older content boolean
+  context spouse_blind content boolean
+  basic scope BasicStandardDeduction
+  internal unmarried_and_not_surviving_spouse content boolean
+  internal additional_amount content money
+  internal number_of_additional_amounts content integer
+  output additional_standard_deduction content money
+  output standard_deduction content money
 ```
 
 This file only models taxable years beginning in 2025. For later years the
@@ -118,3 +138,107 @@ scope BasicStandardDeduction:
 Because (A) above is "200 percent of the dollar amount in effect under
 subparagraph (C)", the substitution in (ii) also raises the joint-return and
 surviving-spouse amount, to 200% × $15,750 = $31,500.
+
+## 26 U.S.C. § 63(c)(1) — Standard deduction: in general
+
+Except as otherwise provided in this subsection, the term "standard
+deduction" means the sum of—
+(A) the basic standard deduction, and
+(B) the additional standard deduction.
+
+```catala
+scope StandardDeduction:
+  definition basic.filing_status equals filing_status
+  definition basic.taxable_year equals taxable_year
+
+  definition standard_deduction equals
+    basic.basic_standard_deduction + additional_standard_deduction
+```
+
+The boxes for age and blindness default to "not checked", as on Form 1040.
+A caller that knows the taxpayer's situation sets them.
+
+```catala
+scope StandardDeduction:
+  definition taxpayer_age_65_or_older equals false
+  definition taxpayer_blind equals false
+  definition spouse_age_65_or_older equals false
+  definition spouse_blind equals false
+```
+
+## 26 U.S.C. § 63(c)(3) — Additional standard deduction for aged and blind
+
+For purposes of paragraph (1), the additional standard deduction is the sum
+of each additional amount to which the taxpayer is entitled under subsection
+(f).
+
+```catala
+scope StandardDeduction:
+  definition additional_standard_deduction equals
+    additional_amount * decimal of number_of_additional_amounts
+```
+
+## 26 U.S.C. § 63(f) — Aged or blind additional amounts
+
+(1) Additional amounts for the aged. The taxpayer shall be entitled to an
+additional amount of $600—
+(A) for himself if he has attained age 65 before the close of his taxable
+year, and
+(B) for the spouse of the taxpayer if the spouse has attained age 65 before
+the close of the taxable year and an additional exemption is allowable to the
+taxpayer for such spouse under section 151(b).
+
+(2) Additional amount for blind. The taxpayer shall be entitled to an
+additional amount of $600—
+(A) for himself if he is blind at the close of the taxable year, and
+(B) for the spouse of the taxpayer if the spouse is blind as of the close of
+the taxable year and an additional exemption is allowable to the taxpayer for
+such spouse under section 151(b).
+
+On a joint return both spouses' amounts count. The case of a spouse on a
+separate return (an exemption for the spouse under § 151(b) when the spouse
+has no gross income and is not a dependent) is not covered, so the spouse
+boxes are only accepted on a joint return.
+
+```catala
+scope StandardDeduction:
+  assertion
+    (not spouse_age_65_or_older and not spouse_blind) or
+    filing_status with pattern MarriedFilingJointly
+
+  definition number_of_additional_amounts equals
+    (if taxpayer_age_65_or_older then 1 else 0)
+    + (if taxpayer_blind then 1 else 0)
+    + (if spouse_age_65_or_older then 1 else 0)
+    + (if spouse_blind then 1 else 0)
+```
+
+(3) Higher amount for certain unmarried individuals. In the case of an
+individual who is not married and is not a surviving spouse, paragraphs (1)
+and (2) shall be applied by substituting "$750" for "$600".
+
+Among the filing statuses, single and head of household are the individuals
+who are not married and not a surviving spouse.
+
+```catala
+scope StandardDeduction:
+  definition unmarried_and_not_surviving_spouse equals
+    filing_status with pattern Single or
+    filing_status with pattern HeadOfHousehold
+```
+
+## Rev. Proc. 2024-40, section 2.15(3) — 2025 amounts
+
+The $600 and $750 amounts are adjusted for inflation under § 63(c)(4). For
+2025 the IRS published:
+
+(3) Aged or blind. For taxable years beginning in 2025, the additional
+standard deduction amount under § 63(f) for the aged or the blind is $1,600.
+The additional standard deduction amount is increased to $2,000 if the
+individual is also unmarried and not a surviving spouse.
+
+```catala
+scope StandardDeduction:
+  definition additional_amount equals
+    if unmarried_and_not_surviving_spouse then $2,000 else $1,600
+```
