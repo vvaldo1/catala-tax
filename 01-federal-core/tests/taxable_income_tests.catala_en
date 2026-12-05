@@ -41,7 +41,7 @@ scope TestSingle10000:
     equals Standard_deduction.FilingStatus.Single
   definition computation.taxable_year equals 2025
   definition computation.adjusted_gross_income equals $10,000
-  # $10,000 - $15,750. § 63(b) states no zero floor, so the literal
-  # result is negative. Revisit once a source for a floor is found.
-  assertion computation.taxable_income = -$5,750
+  # $10,000 - $15,750 is below zero; Form 1040 (2025) line 15:
+  # "If zero or less, enter -0-."
+  assertion computation.taxable_income = $0
 ```
