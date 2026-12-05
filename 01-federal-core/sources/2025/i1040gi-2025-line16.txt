@@ -1,0 +1,43 @@
+Document: 2025 Instructions for Form 1040 and 1040-SR (i1040gi), "Line 16 — Tax" (excerpt)
+Source: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf
+Full document saved alongside as: i1040gi-2025.pdf
+Pages: printed pages 34 and 36 (PDF pages 34 and 36 of 126)
+Retrieved: 2026-12-05
+Note: Hyphens that only split words across printed lines have been joined.
+Bullet lists not relevant to the Tax Table rule are omitted and marked [...].
+========================================================================
+
+[Page 34, right column]
+
+Line 16
+
+Tax
+
+Include in the total on the entry space on line 16 all of the following
+taxes that apply.
+
+• Tax on your taxable income. Figure the tax using one of the methods
+  described later.
+
+[...]
+
+[Page 36, left column]
+
+Do you want the IRS to figure the tax on your taxable income for you?
+
+ Yes. See chapter 13 of Pub. 17 for details, including who is eligible and
+what to do. If you have paid too much, we will send you a refund. If you
+didn't pay enough, we will send you a bill.
+
+ No. Use one of the following methods to figure your tax.
+
+Tax Table or Tax Computation Worksheet. If your taxable income is less than
+$100,000, you must use the Tax Table, later in these instructions, to figure
+your tax. Be sure you use the correct column. If your taxable income is
+$100,000 or more, use the Tax Computation Worksheet right after the Tax
+Table.
+
+However, don't use the Tax Table or Tax Computation Worksheet to figure your
+tax if any of the following applies.
+
+[...]

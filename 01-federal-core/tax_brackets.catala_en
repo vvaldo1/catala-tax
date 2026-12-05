@@ -11,11 +11,19 @@ Sources:
 - Rev. Proc. 2024-40, section 2.01, as saved in `sources/2025/rp-24-40.pdf`
   (from https://www.irs.gov/pub/irs-drop/rp-24-40.pdf).
 
-Scope of this file: the regular income tax on taxable income for individuals,
-using the 2025 rate tables. Not covered: estates and trusts (§ 1(j)(2)(E),
-Rev. Proc. 2024-40 Table 5), the capital gains rates (§ 1(h) and § 1(j)(5)),
-the kiddie tax (§ 1(g)), and the IRS Tax Table, which rounds results to whole
-dollars over $50 income ranges (see the note at the end).
+- 2025 Instructions for Form 1040, line 16, as saved in
+  `sources/2025/i1040gi-2025-line16.txt` (excerpt) and
+  `sources/2025/i1040gi-2025.pdf` (from
+  https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf).
+- 2025 Tax Table, as saved in `sources/2025/p1040-2025.pdf`
+  (from https://www.irs.gov/pub/irs-prior/p1040--2025.pdf).
+
+Scope of this file: the regular income tax on taxable income for individuals
+for 2025: the IRS Tax Table below $100,000, and the rate tables from
+$100,000 up. Not covered: estates and trusts (§ 1(j)(2)(E), Rev. Proc.
+2024-40 Table 5), the capital gains rates (§ 1(h) and § 1(j)(5)), the kiddie
+tax (§ 1(g)), and the other exceptions to using the Tax Table listed in the
+line 16 instructions (for example Form 8615 and Form 2555).
 
 ## Declarations
 
@@ -24,6 +32,11 @@ declaration scope IncomeTax:
   input filing_status content Standard_deduction.FilingStatus
   input taxable_year content integer
   input taxable_income content money
+  internal rate_table_tax content money depends on income content money
+  internal whole_dollar_taxable_income content money
+  internal tax_table_row_start content money
+  internal tax_table_row_width content money
+  internal tax_table_midpoint content money
   output tax content money
 ```
 
@@ -80,27 +93,27 @@ under § 1 are as follows:
 
 ```catala
 scope IncomeTax:
-  definition tax
+  definition rate_table_tax of income
   under condition
     filing_status with pattern
       Standard_deduction.FilingStatus.MarriedFilingJointly or
     filing_status with pattern
       Standard_deduction.FilingStatus.SurvivingSpouse
   consequence equals
-    if taxable_income <= $23,850 then
-      taxable_income * 10%
-    else if taxable_income <= $96,950 then
-      $2,385 + (taxable_income - $23,850) * 12%
-    else if taxable_income <= $206,700 then
-      $11,157 + (taxable_income - $96,950) * 22%
-    else if taxable_income <= $394,600 then
-      $35,302 + (taxable_income - $206,700) * 24%
-    else if taxable_income <= $501,050 then
-      $80,398 + (taxable_income - $394,600) * 32%
-    else if taxable_income <= $751,600 then
-      $114,462 + (taxable_income - $501,050) * 35%
+    if income <= $23,850 then
+      income * 10%
+    else if income <= $96,950 then
+      $2,385 + (income - $23,850) * 12%
+    else if income <= $206,700 then
+      $11,157 + (income - $96,950) * 22%
+    else if income <= $394,600 then
+      $35,302 + (income - $206,700) * 24%
+    else if income <= $501,050 then
+      $80,398 + (income - $394,600) * 32%
+    else if income <= $751,600 then
+      $114,462 + (income - $501,050) * 35%
     else
-      $202,154.50 + (taxable_income - $751,600) * 37%
+      $202,154.50 + (income - $751,600) * 37%
 ```
 
 ### TABLE 2, Section 1(j)(2)(B) — Heads of Households
@@ -117,24 +130,24 @@ scope IncomeTax:
 
 ```catala
 scope IncomeTax:
-  definition tax
+  definition rate_table_tax of income
   under condition
     filing_status with pattern Standard_deduction.FilingStatus.HeadOfHousehold
   consequence equals
-    if taxable_income <= $17,000 then
-      taxable_income * 10%
-    else if taxable_income <= $64,850 then
-      $1,700 + (taxable_income - $17,000) * 12%
-    else if taxable_income <= $103,350 then
-      $7,442 + (taxable_income - $64,850) * 22%
-    else if taxable_income <= $197,300 then
-      $15,912 + (taxable_income - $103,350) * 24%
-    else if taxable_income <= $250,500 then
-      $38,460 + (taxable_income - $197,300) * 32%
-    else if taxable_income <= $626,350 then
-      $55,484 + (taxable_income - $250,500) * 35%
+    if income <= $17,000 then
+      income * 10%
+    else if income <= $64,850 then
+      $1,700 + (income - $17,000) * 12%
+    else if income <= $103,350 then
+      $7,442 + (income - $64,850) * 22%
+    else if income <= $197,300 then
+      $15,912 + (income - $103,350) * 24%
+    else if income <= $250,500 then
+      $38,460 + (income - $197,300) * 32%
+    else if income <= $626,350 then
+      $55,484 + (income - $250,500) * 35%
     else
-      $187,031.50 + (taxable_income - $626,350) * 37%
+      $187,031.50 + (income - $626,350) * 37%
 ```
 
 ### TABLE 3, Section 1(j)(2)(C) — Unmarried Individuals (other than Surviving Spouses and Heads of Households)
@@ -151,24 +164,24 @@ scope IncomeTax:
 
 ```catala
 scope IncomeTax:
-  definition tax
+  definition rate_table_tax of income
   under condition
     filing_status with pattern Standard_deduction.FilingStatus.Single
   consequence equals
-    if taxable_income <= $11,925 then
-      taxable_income * 10%
-    else if taxable_income <= $48,475 then
-      $1,192.50 + (taxable_income - $11,925) * 12%
-    else if taxable_income <= $103,350 then
-      $5,578.50 + (taxable_income - $48,475) * 22%
-    else if taxable_income <= $197,300 then
-      $17,651 + (taxable_income - $103,350) * 24%
-    else if taxable_income <= $250,525 then
-      $40,199 + (taxable_income - $197,300) * 32%
-    else if taxable_income <= $626,350 then
-      $57,231 + (taxable_income - $250,525) * 35%
+    if income <= $11,925 then
+      income * 10%
+    else if income <= $48,475 then
+      $1,192.50 + (income - $11,925) * 12%
+    else if income <= $103,350 then
+      $5,578.50 + (income - $48,475) * 22%
+    else if income <= $197,300 then
+      $17,651 + (income - $103,350) * 24%
+    else if income <= $250,525 then
+      $40,199 + (income - $197,300) * 32%
+    else if income <= $626,350 then
+      $57,231 + (income - $250,525) * 35%
     else
-      $188,769.75 + (taxable_income - $626,350) * 37%
+      $188,769.75 + (income - $626,350) * 37%
 ```
 
 ### TABLE 4, Section 1(j)(2)(D) — Married Individuals Filing Separate Returns
@@ -185,31 +198,96 @@ scope IncomeTax:
 
 ```catala
 scope IncomeTax:
-  definition tax
+  definition rate_table_tax of income
   under condition
     filing_status with pattern
       Standard_deduction.FilingStatus.MarriedFilingSeparately
   consequence equals
-    if taxable_income <= $11,925 then
-      taxable_income * 10%
-    else if taxable_income <= $48,475 then
-      $1,192.50 + (taxable_income - $11,925) * 12%
-    else if taxable_income <= $103,350 then
-      $5,578.50 + (taxable_income - $48,475) * 22%
-    else if taxable_income <= $197,300 then
-      $17,651 + (taxable_income - $103,350) * 24%
-    else if taxable_income <= $250,525 then
-      $40,199 + (taxable_income - $197,300) * 32%
-    else if taxable_income <= $375,800 then
-      $57,231 + (taxable_income - $250,525) * 35%
+    if income <= $11,925 then
+      income * 10%
+    else if income <= $48,475 then
+      $1,192.50 + (income - $11,925) * 12%
+    else if income <= $103,350 then
+      $5,578.50 + (income - $48,475) * 22%
+    else if income <= $197,300 then
+      $17,651 + (income - $103,350) * 24%
+    else if income <= $250,525 then
+      $40,199 + (income - $197,300) * 32%
+    else if income <= $375,800 then
+      $57,231 + (income - $250,525) * 35%
     else
-      $101,077.25 + (taxable_income - $375,800) * 37%
+      $101,077.25 + (income - $375,800) * 37%
 ```
 
-## Note: rate tables versus the IRS Tax Table
+## 2025 Instructions for Form 1040, line 16 — Tax Table or Tax Computation Worksheet
 
-This file computes tax from the rate tables exactly, to the cent. Form 1040
-filers with taxable income under $100,000 generally look up their tax in the
-IRS Tax Table instead (`sources/2025/p1040-2025.pdf`), which lists one
-whole-dollar amount per $50 range of taxable income. The two can differ by a
-few dollars. The Tax Table is not modeled here.
+Source: `sources/2025/i1040gi-2025-line16.txt` (printed page 36 of the
+2025 Instructions for Form 1040).
+
+Tax Table or Tax Computation Worksheet. If your taxable income is less than
+$100,000, you must use the Tax Table, later in these instructions, to figure
+your tax. Be sure you use the correct column. If your taxable income is
+$100,000 or more, use the Tax Computation Worksheet right after the Tax
+Table.
+
+The Tax Computation Worksheet applies the same rates and brackets as the
+Rev. Proc. 2024-40 tables above, so from $100,000 up the tax is the rate
+table amount, to the cent.
+
+```catala
+scope IncomeTax:
+  definition tax equals
+    if taxable_income < $100,000 then
+      round of (rate_table_tax of tax_table_midpoint)
+    else
+      rate_table_tax of taxable_income
+```
+
+### How the Tax Table amounts are modeled
+
+The 2025 Tax Table (`sources/2025/p1040-2025.pdf`) has one row per income
+range, read as "At least … But less than …". The ranges in the table are:
+
+| Taxable income         | Width of each row |
+|------------------------|-------------------|
+| $0 to $5               | $5                |
+| $5 to $15, $15 to $25  | $10               |
+| $25 to $3,000          | $25               |
+| $3,000 to $100,000     | $50               |
+
+A row is found from the whole-dollar part of taxable income: an amount such
+as $74.99 is "at least $50 but less than $75", the same row as $74.
+
+```catala
+scope IncomeTax:
+  definition whole_dollar_taxable_income equals
+    Money.truncate of taxable_income
+
+  definition tax_table_row_width equals
+    if whole_dollar_taxable_income < $5 then $5
+    else if whole_dollar_taxable_income < $25 then $10
+    else if whole_dollar_taxable_income < $3,000 then $25
+    else $50
+
+  definition tax_table_row_start equals
+    if whole_dollar_taxable_income < $5 then $0
+    else if whole_dollar_taxable_income < $15 then $5
+    else if whole_dollar_taxable_income < $25 then $15
+    else if whole_dollar_taxable_income < $3,000 then
+      (Money.round_by_default of (whole_dollar_taxable_income * 4%)) * 25.0
+    else
+      (Money.round_by_default of (whole_dollar_taxable_income * 2%)) * 50.0
+```
+
+The amount shown for each row is the rate-table tax on the middle of the
+row, rounded to the nearest whole dollar (for example, the single row
+"34,250 34,300" shows $3,875: the tax on $34,275 is $3,874.50).
+This method is not stated in the instructions or the Tax Table. It was
+derived from the table and checked against every row and filing status
+column of the 2025 Tax Table (2,062 rows × 4 columns).
+
+```catala
+scope IncomeTax:
+  definition tax_table_midpoint equals
+    tax_table_row_start + tax_table_row_width * 50%
+```

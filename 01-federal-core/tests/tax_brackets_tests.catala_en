@@ -37,3 +37,355 @@ scope TestJoint68500:
   # 68,500  68,550  9,990  7,746  9,990  8,251  -> Married filing jointly: $7,746
   assertion computation.tax = $7,746
 ```
+
+## More Tax Table rows
+
+Each expected amount is read from the 2025 Tax Table row quoted in the
+comment (columns: At least | But less than | Single | Married filing jointly |
+Married filing separately | Head of household).
+
+```catala
+#[test]
+declaration scope TestSingle0:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle0:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $0
+  # Tax Table page 2, row: 0  5  0  0  0  0
+  # -> Single: $0 (lowest $5 row)
+  assertion computation.tax = $0
+
+#[test]
+declaration scope TestJoint5:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint5:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $5
+  # Tax Table page 2, row: 5  15  1  1  1  1
+  # -> Married filing jointly: $1 ($10 row)
+  assertion computation.tax = $1
+
+#[test]
+declaration scope TestHeadOfHousehold24_99:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestHeadOfHousehold24_99:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $24.99
+  # Tax Table page 2, row: 15  25  2  2  2  2
+  # -> Head of household: $2 (cents stay in the same row)
+  assertion computation.tax = $2
+
+#[test]
+declaration scope TestSeparate25:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSeparate25:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $25
+  # Tax Table page 2, row: 25  50  4  4  4  4
+  # -> Married filing separately: $4 (first $25 row)
+  assertion computation.tax = $4
+
+#[test]
+declaration scope TestSingle2999:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle2999:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $2,999
+  # Tax Table page 2, row: 2,975  3,000  299  299  299  299
+  # -> Single: $299 (last $25 row)
+  assertion computation.tax = $299
+
+#[test]
+declaration scope TestJoint3000:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint3000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $3,000
+  # Tax Table page 3, row: 3,000  3,050  303  303  303  303
+  # -> Married filing jointly: $303 (first $50 row)
+  assertion computation.tax = $303
+
+#[test]
+declaration scope TestSingle11925:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle11925:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $11,925
+  # Tax Table page 3, row: 11,900  11,950  1,193  1,193  1,193  1,193
+  # -> Single: $1,193 (row spans the 10%/12% edge)
+  assertion computation.tax = $1,193
+
+#[test]
+declaration scope TestHeadOfHousehold16999:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestHeadOfHousehold16999:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $16,999
+  # Tax Table page 4, row: 16,950  17,000  1,799  1,698  1,799  1,698
+  # -> Head of household: $1,698 (just under the HoH 10%/12% edge)
+  assertion computation.tax = $1,698
+
+#[test]
+declaration scope TestHeadOfHousehold17000:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestHeadOfHousehold17000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $17,000
+  # Tax Table page 4, row: 17,000  17,050  1,805  1,703  1,805  1,703
+  # -> Head of household: $1,703 (at the HoH 10%/12% edge)
+  assertion computation.tax = $1,703
+
+#[test]
+declaration scope TestSeparate17000:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSeparate17000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $17,000
+  # Tax Table page 4, row: 17,000  17,050  1,805  1,703  1,805  1,703
+  # -> Married filing separately: $1,805
+  assertion computation.tax = $1,805
+
+#[test]
+declaration scope TestJoint23849:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint23849:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $23,849
+  # Tax Table page 5, row: 23,800  23,850  2,621  2,383  2,621  2,519
+  # -> Married filing jointly: $2,383 (one dollar under the joint 10%/12% edge)
+  assertion computation.tax = $2,383
+
+#[test]
+declaration scope TestJoint23850:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint23850:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $23,850
+  # Tax Table page 5, row: 23,850  23,900  2,627  2,388  2,627  2,525
+  # -> Married filing jointly: $2,388 (at the joint 10%/12% edge)
+  assertion computation.tax = $2,388
+
+#[test]
+declaration scope TestSurvivingSpouse23850:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSurvivingSpouse23850:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.SurvivingSpouse
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $23,850
+  # Tax Table page 5, row: 23,850  23,900  2,627  2,388  2,627  2,525
+  # -> Married filing jointly (qualifying surviving spouse): $2,388 (table footnote: this column must also be used by a qualifying surviving spouse)
+  assertion computation.tax = $2,388
+
+#[test]
+declaration scope TestHeadOfHousehold23850:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestHeadOfHousehold23850:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $23,850
+  # Tax Table page 5, row: 23,850  23,900  2,627  2,388  2,627  2,525
+  # -> Head of household: $2,525
+  assertion computation.tax = $2,525
+
+#[test]
+declaration scope TestSingle48475:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle48475:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $48,475
+  # Tax Table page 8, row: 48,450  48,500  5,579  5,340  5,579  5,477
+  # -> Single: $5,579 (row spans the single 12%/22% edge)
+  assertion computation.tax = $5,579
+
+#[test]
+declaration scope TestJoint48475:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint48475:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $48,475
+  # Tax Table page 8, row: 48,450  48,500  5,579  5,340  5,579  5,477
+  # -> Married filing jointly: $5,340
+  assertion computation.tax = $5,340
+
+#[test]
+declaration scope TestHeadOfHousehold64849:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestHeadOfHousehold64849:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $64,849
+  # Tax Table page 9, row: 64,800  64,850  9,176  7,302  9,176  7,439
+  # -> Head of household: $7,439 (one dollar under the HoH 12%/22% edge)
+  assertion computation.tax = $7,439
+
+#[test]
+declaration scope TestHeadOfHousehold64850:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestHeadOfHousehold64850:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $64,850
+  # Tax Table page 9, row: 64,850  64,900  9,187  7,308  9,187  7,448
+  # -> Head of household: $7,448 (at the HoH 12%/22% edge)
+  assertion computation.tax = $7,448
+
+#[test]
+declaration scope TestSingle64850:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle64850:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $64,850
+  # Tax Table page 9, row: 64,850  64,900  9,187  7,308  9,187  7,448
+  # -> Single: $9,187
+  assertion computation.tax = $9,187
+
+#[test]
+declaration scope TestJoint96950:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint96950:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $96,950
+  # Tax Table page 13, row: 96,950  97,000  16,249  11,163  16,249  14,510
+  # -> Married filing jointly: $11,163 (at the joint 12%/22% edge)
+  assertion computation.tax = $11,163
+
+#[test]
+declaration scope TestSeparate96999:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSeparate96999:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $96,999
+  # Tax Table page 13, row: 96,950  97,000  16,249  11,163  16,249  14,510
+  # -> Married filing separately: $16,249
+  assertion computation.tax = $16,249
+
+#[test]
+declaration scope TestHeadOfHousehold99950:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestHeadOfHousehold99950:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $99,950
+  # Tax Table page 13, row: 99,950  100,000  16,909  11,823  16,909  15,170
+  # -> Head of household: $15,170 (last row of the table)
+  assertion computation.tax = $15,170
+
+#[test]
+declaration scope TestJoint99999:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint99999:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $99,999
+  # Tax Table page 13, row: 99,950  100,000  16,909  11,823  16,909  15,170
+  # -> Married filing jointly: $11,823
+  assertion computation.tax = $11,823
+
+#[test]
+declaration scope TestSingle99999_99:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle99999_99:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $99,999.99
+  # Tax Table page 13, row: 99,950  100,000  16,909  11,823  16,909  15,170
+  # -> Single: $16,909 (one cent under $100,000)
+  assertion computation.tax = $16,909
+```
+
+## $100,000 and over (rate tables, hand calculation)
+
+From $100,000 up, the line 16 instructions send filers to the Tax Computation
+Worksheet instead of the Tax Table. Expected amounts are hand calculations
+from Rev. Proc. 2024-40, section 2.01.
+
+```catala
+#[test]
+declaration scope TestSingle100000:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestSingle100000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $100,000
+  # $5,578.50 + 22% x ($100,000 - $48,475) = $5,578.50 + $11,335.50 = $16,914
+  assertion computation.tax = $16,914
+
+#[test]
+declaration scope TestJoint100000:
+  output computation scope Tax_brackets.IncomeTax
+
+scope TestJoint100000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.taxable_income equals $100,000
+  # $11,157 + 22% x ($100,000 - $96,950) = $11,157 + $671 = $11,828
+  assertion computation.tax = $11,828
+```
