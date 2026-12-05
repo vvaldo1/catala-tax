@@ -94,3 +94,50 @@ scope TestSingleAge66Agi85000:
   # $85,000 - $15,750 - $2,000 - ($6,000 - 6% x ($85,000 - $75,000))
   assertion computation.taxable_income = $61,850
 ```
+
+## Seniors and blindness — more cases
+
+Expected amounts were given by the project owner and must not be changed.
+If a test fails, fix the code, not the test.
+
+```catala
+#[test]
+declaration scope TestSingleAge40BlindAgi50000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestSingleAge40BlindAgi50000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $50,000
+  definition computation.taxpayer_blind equals true
+  # $50,000 - $15,750 - $2,000 (blind, unmarried); under 65: no senior deduction
+  assertion computation.taxable_income = $32,250
+
+#[test]
+declaration scope TestSeparateAge66Agi50000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestSeparateAge66Agi50000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $50,000
+  definition computation.taxpayer_age_65_or_older equals true
+  # $50,000 - $15,750 - $1,600 (aged, married); no senior deduction for
+  # married filing separately (§ 151(d)(5)(C)(v))
+  assertion computation.taxable_income = $32,650
+
+#[test]
+declaration scope TestSingleAge66Agi175000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestSingleAge66Agi175000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $175,000
+  definition computation.taxpayer_age_65_or_older equals true
+  # $175,000 - $15,750 - $2,000; senior deduction $6,000 - 6% x $100,000 = $0
+  assertion computation.taxable_income = $157,250
+```
