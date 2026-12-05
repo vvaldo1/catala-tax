@@ -1,0 +1,56 @@
+# Tests — basic standard deduction, tax year 2025
+
+> Using Standard_deduction
+
+Expected amounts: 26 U.S.C. § 63(c)(2) as amended by § 63(c)(7)(A).
+
+```catala
+#[test]
+declaration scope TestSingle:
+  output computation scope Standard_deduction.BasicStandardDeduction
+
+scope TestSingle:
+  definition computation.filing_status equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  assertion computation.basic_standard_deduction = $15,750
+
+#[test]
+declaration scope TestMarriedFilingJointly:
+  output computation scope Standard_deduction.BasicStandardDeduction
+
+scope TestMarriedFilingJointly:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  assertion computation.basic_standard_deduction = $31,500
+
+#[test]
+declaration scope TestHeadOfHousehold:
+  output computation scope Standard_deduction.BasicStandardDeduction
+
+scope TestHeadOfHousehold:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  assertion computation.basic_standard_deduction = $23,625
+
+#[test]
+declaration scope TestMarriedFilingSeparately:
+  output computation scope Standard_deduction.BasicStandardDeduction
+
+scope TestMarriedFilingSeparately:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.taxable_year equals 2025
+  assertion computation.basic_standard_deduction = $15,750
+
+#[test]
+declaration scope TestSurvivingSpouse:
+  output computation scope Standard_deduction.BasicStandardDeduction
+
+scope TestSurvivingSpouse:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.SurvivingSpouse
+  definition computation.taxable_year equals 2025
+  assertion computation.basic_standard_deduction = $31,500
+```
