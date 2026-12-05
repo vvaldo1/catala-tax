@@ -1,0 +1,73 @@
+# Taxable income (non-itemizers) — tax year 2025
+
+> Module Taxable_income
+
+> Using Standard_deduction
+
+Source: 26 U.S.C. § 63, as saved in `sources/2025/26-usc-63.txt`
+(retrieved 2026-12-05 from https://uscode.house.gov/us/usc/t26/s63/).
+
+Scope of this file: § 63(b), taxable income of an individual who does not
+elect to itemize deductions, for taxable years beginning in 2025.
+Individuals who itemize fall under § 63(a) instead, which is not covered.
+
+Adjusted gross income (§ 62) is taken as an input; it is not computed here.
+
+## Declarations
+
+```catala-metadata
+declaration scope TaxableIncome:
+  input filing_status content Standard_deduction.FilingStatus
+  input taxable_year content integer
+  input adjusted_gross_income content money
+  standard_deduction scope Standard_deduction.BasicStandardDeduction
+  output taxable_income content money
+```
+
+## 26 U.S.C. § 63(b) — Individuals who do not itemize their deductions
+
+In the case of an individual who does not elect to itemize his deductions for
+the taxable year, for purposes of this subtitle, the term "taxable income"
+means adjusted gross income, minus—
+
+(1) the standard deduction,
+
+Under § 63(c)(1) the standard deduction is the sum of the basic standard
+deduction and the additional standard deduction. Only the basic standard
+deduction is modeled so far (see `standard_deduction.catala_en`), so the
+additional standard deduction for the aged and blind is treated as zero.
+
+```catala
+scope TaxableIncome:
+  definition standard_deduction.filing_status equals filing_status
+  definition standard_deduction.taxable_year equals taxable_year
+
+  definition taxable_income equals
+    adjusted_gross_income
+    - standard_deduction.basic_standard_deduction
+```
+
+Note on results below zero: § 63(b) defines taxable income as a plain
+subtraction and does not say the result cannot go below zero. None of the
+sections saved in `sources/2025/` (§§ 1, 62, 63) adds such a limit either.
+So this code does not apply a floor, and taxable income can come out
+negative. Whether and where a zero floor applies is left as an open question
+until it is traced to a source.
+
+Not yet covered (each is treated as zero for now):
+
+(2) the deduction for personal exemptions provided in section 151,
+
+(3) any deduction provided in section 199A,
+
+(4) the deduction provided in section 170(p),
+
+(5) the deduction provided in section 224,
+
+(6) the deduction provided in section 225,
+
+(7) so much of the deduction allowed by section 163(a) as is attributable to
+the exception under section 163(h)(4)(A), and
+
+(8) so much of the deduction allowed by section 165(a) as is attributable to
+the qualified net disaster loss (as defined in section 165(h)(6)(B)).

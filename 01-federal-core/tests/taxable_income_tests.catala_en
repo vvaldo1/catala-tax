@@ -1,0 +1,47 @@
+# Tests — taxable income (non-itemizers), tax year 2025
+
+> Using Taxable_income
+
+> Using Standard_deduction
+
+Expected amounts: adjusted gross income minus the basic standard deduction,
+26 U.S.C. § 63(b)(1). Other deductions in § 63(b)(2)–(8) are not modeled.
+
+```catala
+#[test]
+declaration scope TestSingle50000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestSingle50000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $50,000
+  # $50,000 - $15,750
+  assertion computation.taxable_income = $34,250
+
+#[test]
+declaration scope TestJoint100000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestJoint100000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $100,000
+  # $100,000 - $31,500
+  assertion computation.taxable_income = $68,500
+
+#[test]
+declaration scope TestSingle10000:
+  output computation scope Taxable_income.TaxableIncome
+
+scope TestSingle10000:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.adjusted_gross_income equals $10,000
+  # $10,000 - $15,750. § 63(b) states no zero floor, so the literal
+  # result is negative. Revisit once a source for a floor is found.
+  assertion computation.taxable_income = -$5,750
+```
