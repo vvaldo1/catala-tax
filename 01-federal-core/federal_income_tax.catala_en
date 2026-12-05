@@ -1,0 +1,63 @@
+# Federal income tax from adjusted gross income — tax year 2025
+
+> Module Federal_income_tax
+
+> Using Standard_deduction
+
+> Using Taxable_income
+
+> Using Tax_brackets
+
+This file connects the pieces built so far. It takes a filing status and
+adjusted gross income for 2025, computes taxable income
+(`taxable_income.catala_en`), and then the income tax on it
+(`tax_brackets.catala_en`: the IRS Tax Table below $100,000, the rate tables
+from $100,000 up). No new law is encoded here; each step cites its own
+sources in its own file.
+
+Same limits as those files: non-itemizers only, basic standard deduction
+only, the other deductions of § 63(b)(2)–(8) treated as zero, no capital
+gains rates, and no credits or other taxes.
+
+```catala-metadata
+declaration scope FederalIncomeTax:
+  input filing_status content Standard_deduction.FilingStatus
+  input adjusted_gross_income content money
+  internal taxable_year content integer
+  taxable_income_step scope Taxable_income.TaxableIncome
+  income_tax_step scope Tax_brackets.IncomeTax
+  output taxable_income content money
+  output income_tax content money
+```
+
+The components only implement the 2025 amounts.
+
+```catala
+scope FederalIncomeTax:
+  definition taxable_year equals 2025
+```
+
+Step 1 — taxable income: adjusted gross income minus the standard deduction
+(26 U.S.C. § 63(b)), not below zero (Form 1040, line 15).
+
+```catala
+scope FederalIncomeTax:
+  definition taxable_income_step.filing_status equals filing_status
+  definition taxable_income_step.taxable_year equals taxable_year
+  definition taxable_income_step.adjusted_gross_income
+    equals adjusted_gross_income
+
+  definition taxable_income equals taxable_income_step.taxable_income
+```
+
+Step 2 — tax on taxable income (Form 1040, line 16): the Tax Table below
+$100,000, the Rev. Proc. 2024-40 rate tables from $100,000 up.
+
+```catala
+scope FederalIncomeTax:
+  definition income_tax_step.filing_status equals filing_status
+  definition income_tax_step.taxable_year equals taxable_year
+  definition income_tax_step.taxable_income equals taxable_income
+
+  definition income_tax equals income_tax_step.tax
+```
