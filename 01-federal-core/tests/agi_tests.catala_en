@@ -1,0 +1,346 @@
+# Tests — adjusted gross income, tax year 2025
+
+> Using Agi
+
+> Using Standard_deduction
+
+Every expected answer below was worked out by hand, before the code was
+written, from:
+
+- Form 1040 (2025) lines 9, 10, 11a (`sources/2025/f1040-2025.pdf`);
+- § 62(a)(2)(D) with the $300 limit of Rev. Proc. 2024-40 § 2.13, and the
+  Schedule 1 line 11 instructions (joint: neither spouse more than $300);
+- § 221 with the 2025 thresholds of Rev. Proc. 2024-40 § 2.30, and the
+  Student Loan Interest Deduction Worksheet;
+- § 223 with the 2025 limits of Rev. Proc. 2024-25 ($4,300 self-only,
+  $8,550 family) and the $1,000 age-55 amount of § 223(b)(3).
+
+The arithmetic is written in each test.
+
+## Total income only
+
+```catala
+#[test]
+declaration scope TestSingleNoAdjustments:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleNoAdjustments:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $60,000
+  definition computation.taxable_interest equals $500
+  definition computation.ordinary_dividends equals $300
+  definition computation.other_income equals $0
+  # Line 9: 60,000 + 500 + 300 + 0 = 60,800
+  # Line 10: no adjustments = 0
+  # Line 11a: 60,800 - 0 = 60,800
+  assertion computation.total_income = $60,800
+  assertion computation.adjustments_to_income = $0
+  assertion computation.adjusted_gross_income = $60,800
+
+#[test]
+declaration scope TestSingleCapitalLoss:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleCapitalLoss:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $40,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals -$3,000
+  # Other income is negative (e.g. a capital loss on line 7a).
+  # Line 9: 40,000 + 0 + 0 - 3,000 = 37,000; line 11a: 37,000
+  assertion computation.adjusted_gross_income = $37,000
+```
+
+## Educator expenses — § 62(a)(2)(D), $300 for 2025
+
+```catala
+#[test]
+declaration scope TestSingleEducatorOverLimit:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleEducatorOverLimit:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $55,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.taxpayer_educator_expenses equals $450
+  # Educator: smaller of 450 and 300 = 300
+  # Line 11a: 55,000 - 300 = 54,700
+  assertion computation.educator_expense_deduction = $300
+  assertion computation.adjusted_gross_income = $54,700
+
+#[test]
+declaration scope TestJointTwoEducators:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestJointTwoEducators:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $120,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.taxpayer_educator_expenses equals $350
+  definition computation.spouse_educator_expenses equals $200
+  # Each spouse capped at 300: min(350, 300) + min(200, 300) = 300 + 200 = 500
+  # (not min(550, 600) = 550: "neither spouse can deduct more than $300")
+  # Line 11a: 120,000 - 500 = 119,500
+  assertion computation.educator_expense_deduction = $500
+  assertion computation.adjusted_gross_income = $119,500
+```
+
+## Student loan interest — § 221, Rev. Proc. 2024-40 § 2.30
+
+```catala
+#[test]
+declaration scope TestSingleStudentLoanCapped:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleStudentLoanCapped:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $70,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.student_loan_interest_paid equals $3,000
+  # Worksheet 1: min(3,000, 2,500) = 2,500
+  # Worksheet 4: 70,000 - 0 = 70,000; not more than 85,000 -> line 8 = 0
+  # Worksheet 9: 2,500 - 0 = 2,500
+  # Line 11a: 70,000 - 2,500 = 67,500
+  assertion computation.student_loan_interest_deduction = $2,500
+  assertion computation.adjusted_gross_income = $67,500
+
+#[test]
+declaration scope TestSingleStudentLoanAtThreshold:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleStudentLoanAtThreshold:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $85,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.student_loan_interest_paid equals $2,500
+  # Worksheet 4: 85,000; "more than" 85,000? No -> no reduction
+  # Deduction 2,500; line 11a: 85,000 - 2,500 = 82,500
+  assertion computation.student_loan_interest_deduction = $2,500
+  assertion computation.adjusted_gross_income = $82,500
+
+#[test]
+declaration scope TestSingleStudentLoanJustOver:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleStudentLoanJustOver:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $85,150
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.student_loan_interest_paid equals $2,500
+  # Worksheet 6: 85,150 - 85,000 = 150
+  # Worksheet 7: 150 / 15,000 = 0.010
+  # Worksheet 8: 2,500 x 0.010 = 25
+  # Worksheet 9: 2,500 - 25 = 2,475
+  # Line 11a: 85,150 - 2,475 = 82,675
+  assertion computation.student_loan_interest_deduction = $2,475
+  assertion computation.adjusted_gross_income = $82,675
+
+#[test]
+declaration scope TestSingleStudentLoanPhaseOut:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleStudentLoanPhaseOut:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $91,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.student_loan_interest_paid equals $2,000
+  # Worksheet 1: 2,000; 4: 91,000; 6: 91,000 - 85,000 = 6,000
+  # Worksheet 7: 6,000 / 15,000 = 0.400; 8: 2,000 x 0.400 = 800
+  # Worksheet 9: 2,000 - 800 = 1,200
+  # Line 11a: 91,000 - 1,200 = 89,800
+  assertion computation.student_loan_interest_deduction = $1,200
+  assertion computation.adjusted_gross_income = $89,800
+
+#[test]
+declaration scope TestSingleStudentLoanFullyPhasedOut:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleStudentLoanFullyPhasedOut:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $100,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.student_loan_interest_paid equals $1,000
+  # Worksheet 6: 100,000 - 85,000 = 15,000; 7: 15,000 / 15,000 = 1.000
+  # Worksheet 8: 1,000 x 1.000 = 1,000; 9: 1,000 - 1,000 = 0
+  # Line 11a: 100,000 - 0 = 100,000
+  assertion computation.student_loan_interest_deduction = $0
+  assertion computation.adjusted_gross_income = $100,000
+
+#[test]
+declaration scope TestJointStudentLoanPhaseOutAfterEducator:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestJointStudentLoanPhaseOutAfterEducator:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $179,300
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.taxpayer_educator_expenses equals $300
+  definition computation.student_loan_interest_paid equals $2,500
+  # Educator: min(300, 300) = 300
+  # Worksheet 2: 179,300; 3: 300 (Schedule 1 line 11); 4: 179,000
+  # Worksheet 6: 179,000 - 170,000 = 9,000; 7: 9,000 / 30,000 = 0.300
+  # Worksheet 8: 2,500 x 0.300 = 750; 9: 2,500 - 750 = 1,750
+  # Line 10: 300 + 1,750 = 2,050; line 11a: 179,300 - 2,050 = 177,250
+  assertion computation.student_loan_interest_deduction = $1,750
+  assertion computation.adjustments_to_income = $2,050
+  assertion computation.adjusted_gross_income = $177,250
+
+#[test]
+declaration scope TestSeparateStudentLoanNotAllowed:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSeparateStudentLoanNotAllowed:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $50,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.student_loan_interest_paid equals $1,000
+  # § 221(e)(2): married must file jointly -> deduction 0
+  # Line 11a: 50,000 - 0 = 50,000
+  assertion computation.student_loan_interest_deduction = $0
+  assertion computation.adjusted_gross_income = $50,000
+
+#[test]
+declaration scope TestDependentStudentLoanNotAllowed:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestDependentStudentLoanNotAllowed:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $20,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.student_loan_interest_paid equals $800
+  definition computation.can_be_claimed_as_dependent equals true
+  # § 221(c): no deduction if another taxpayer can claim this individual
+  # Line 11a: 20,000 - 0 = 20,000
+  assertion computation.student_loan_interest_deduction = $0
+  assertion computation.adjusted_gross_income = $20,000
+```
+
+## HSA deduction — § 223, Rev. Proc. 2024-25
+
+```catala
+#[test]
+declaration scope TestSingleHsaSelfOnlyWithEmployer:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestSingleHsaSelfOnlyWithEmployer:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $65,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.hsa_coverage equals Agi.HsaCoverage.SelfOnly
+  definition computation.hsa_own_contributions equals $5,000
+  definition computation.hsa_employer_contributions equals $1,000
+  # Limit: 4,300 (self-only) - 1,000 employer (§ 223(b)(4)(B)) = 3,300
+  # Deduction: min(5,000, 3,300) = 3,300
+  # Line 11a: 65,000 - 3,300 = 61,700
+  assertion computation.hsa_deduction = $3,300
+  assertion computation.adjusted_gross_income = $61,700
+
+#[test]
+declaration scope TestJointHsaFamilyAge55:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestJointHsaFamilyAge55:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $150,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.hsa_coverage equals Agi.HsaCoverage.Family
+  definition computation.hsa_age_55_or_older equals true
+  definition computation.hsa_own_contributions equals $7,000
+  definition computation.hsa_employer_contributions equals $2,000
+  # Limit: 8,550 (family) + 1,000 (age 55) - 2,000 employer = 7,550
+  # Deduction: min(7,000, 7,550) = 7,000
+  # Line 11a: 150,000 - 7,000 = 143,000
+  assertion computation.hsa_deduction = $7,000
+  assertion computation.adjusted_gross_income = $143,000
+```
+
+## All three adjustments together
+
+```catala
+#[test]
+declaration scope TestHeadOfHouseholdAllAdjustments:
+  output computation scope Agi.AdjustedGrossIncome
+
+scope TestHeadOfHouseholdAllAdjustments:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.wages equals $80,000
+  definition computation.taxable_interest equals $1,200
+  definition computation.ordinary_dividends equals $800
+  definition computation.other_income equals $3,000
+  definition computation.taxpayer_educator_expenses equals $300
+  definition computation.hsa_coverage equals Agi.HsaCoverage.SelfOnly
+  definition computation.hsa_own_contributions equals $2,000
+  definition computation.student_loan_interest_paid equals $2,600
+  # Line 9: 80,000 + 1,200 + 800 + 3,000 = 85,000
+  # Educator: min(300, 300) = 300
+  # HSA: limit 4,300 - 0 = 4,300; min(2,000, 4,300) = 2,000
+  # Student loan worksheet 1: min(2,600, 2,500) = 2,500
+  #   2: 85,000; 3: 300 + 2,000 = 2,300; 4: 82,700
+  #   82,700 not more than 85,000 -> no reduction; deduction 2,500
+  #   (using total income 85,000 instead would also give no reduction,
+  #    but 85,000 is the limit itself; see the joint test for a case
+  #    where the other adjustments change the result)
+  # Line 10: 300 + 2,000 + 2,500 = 4,800
+  # Line 11a: 85,000 - 4,800 = 80,200
+  assertion computation.total_income = $85,000
+  assertion computation.educator_expense_deduction = $300
+  assertion computation.hsa_deduction = $2,000
+  assertion computation.student_loan_interest_deduction = $2,500
+  assertion computation.adjustments_to_income = $4,800
+  assertion computation.adjusted_gross_income = $80,200
+```

@@ -1,0 +1,25 @@
+Document: Rev. Proc. 2024-40, sections 2.13 and 2.30 (excerpts)
+Source: https://www.irs.gov/pub/irs-drop/rp-24-40.pdf
+Full document saved alongside as: rp-24-40.pdf
+Pages: 11 (section 2.13) and 16 (section 2.30)
+Retrieved: 2026-12-06
+========================================================================
+
+.13 Certain Expenses of Elementary and Secondary School Teachers. For taxable
+years beginning in 2025, under § 62(a)(2)(D) the amount of the deduction
+allowed under § 162 that consists of expenses paid or incurred by an eligible
+educator in connection with books, supplies (other than nonathletic supplies
+for courses of instruction in health or physical education), computer
+equipment (including related software and services) and other equipment, and
+supplementary materials used by the eligible educator in the classroom is
+$300.
+
+[...]
+
+.30 Interest on Education Loans. For taxable years beginning in 2025, the
+$2,500 maximum deduction for interest paid on qualified education loans under
+§ 221 begins to phase out under § 221(b)(2)(B), as adjusted for inflation, for
+taxpayers with modified adjusted gross income in excess of $85,000 ($170,000
+for joint returns), and is completely phased out for taxpayers with modified
+adjusted gross income of $100,000 or more ($200,000 or more for joint
+returns).

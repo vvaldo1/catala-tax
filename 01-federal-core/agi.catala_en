@@ -1,0 +1,373 @@
+# Adjusted gross income — tax year 2025
+
+> Module Agi
+
+> Using Standard_deduction
+
+Sources (all saved in `sources/2025/`):
+
+- Form 1040 (2025), lines 9, 10 and 11a: `f1040-2025.pdf`; Schedule 1
+  (2025), Part II: `f1040s1-2025.pdf`.
+- 26 U.S.C. § 62: `26-usc-62.txt` (retrieved 2026-12-05 from
+  https://uscode.house.gov/us/usc/t26/s62/).
+- 26 U.S.C. § 221: `26-usc-221.txt` and § 223: `26-usc-223.txt`
+  (retrieved 2026-12-06 from https://uscode.house.gov/).
+- Rev. Proc. 2024-40, sections 2.13 and 2.30: `rp-24-40-sec-2.13-2.30.txt`
+  (excerpt of `rp-24-40.pdf`).
+- Rev. Proc. 2024-25 (2025 HSA limits): `rp-24-25.pdf` (from
+  https://www.irs.gov/pub/irs-drop/rp-24-25.pdf).
+- 2025 Instructions for Form 1040, Schedule 1 lines 11, 13, 21 and the
+  Student Loan Interest Deduction Worksheet:
+  `i1040gi-2025-sched1-adjustments.txt` (excerpt of `i1040gi-2025.pdf`).
+
+Scope of this file: total income from wages, taxable interest, ordinary
+dividends and other income (one number), minus three adjustments: educator
+expenses, the HSA deduction, and the student loan interest deduction. Every
+other adjustment is not yet covered (see `PROGRESS.md`). This file is not
+yet connected to `federal_income_tax.catala_en`.
+
+## Declarations
+
+```catala-metadata
+declaration enumeration HsaCoverage:
+  -- NoHsaCoverage
+  -- SelfOnly
+  -- Family
+
+declaration scope AdjustedGrossIncome:
+  input filing_status content Standard_deduction.FilingStatus
+  input taxable_year content integer
+  input wages content money
+  input taxable_interest content money
+  input ordinary_dividends content money
+  input other_income content money
+  context taxpayer_educator_expenses content money
+  context spouse_educator_expenses content money
+  context student_loan_interest_paid content money
+  context can_be_claimed_as_dependent content boolean
+  context hsa_coverage content HsaCoverage
+  context hsa_age_55_or_older content boolean
+  context hsa_own_contributions content money
+  context hsa_employer_contributions content money
+  internal joint_return content boolean
+  internal educator_expense_limit content money
+  internal hsa_annual_limitation content money
+  internal hsa_limitation content money
+  internal student_loan_interest_before_limitation content money
+  internal student_loan_modified_agi content money
+  internal student_loan_phase_out_start content money
+  internal student_loan_phase_out_range content money
+  internal student_loan_reduction_ratio content decimal
+  output total_income content money
+  output educator_expense_deduction content money
+  output hsa_deduction content money
+  output student_loan_interest_deduction content money
+  output adjustments_to_income content money
+  output adjusted_gross_income content money
+```
+
+Like the other files, this one only models 2025.
+
+```catala
+scope AdjustedGrossIncome:
+  assertion taxable_year = 2025
+
+  definition joint_return equals
+    filing_status with pattern
+      Standard_deduction.FilingStatus.MarriedFilingJointly
+```
+
+Amounts for the adjustments default to zero, the HSA coverage to none, and
+"can be claimed as a dependent" to no. A caller that knows the taxpayer's
+situation sets them.
+
+```catala
+scope AdjustedGrossIncome:
+  definition taxpayer_educator_expenses equals $0
+  definition spouse_educator_expenses equals $0
+  definition student_loan_interest_paid equals $0
+  definition can_be_claimed_as_dependent equals false
+  definition hsa_coverage equals NoHsaCoverage
+  definition hsa_age_55_or_older equals false
+  definition hsa_own_contributions equals $0
+  definition hsa_employer_contributions equals $0
+```
+
+## Total income — Form 1040 (2025), line 9
+
+Line 9: Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total
+income.
+
+Lines 1z (wages), 2b (taxable interest) and 3b (ordinary dividends) are
+inputs. Lines 4b, 5b, 6b, 7a and 8 are given together as one number, other
+income, which may be negative (for example a capital loss on line 7a).
+
+```catala
+scope AdjustedGrossIncome:
+  definition total_income equals
+    wages + taxable_interest + ordinary_dividends + other_income
+```
+
+## 26 U.S.C. § 62(a) — Adjusted gross income defined
+
+For purposes of this subtitle, the term "adjusted gross income" means, in
+the case of an individual, gross income minus the following deductions:
+
+[Only the three deductions below are covered. On Form 1040 they are part of
+line 10, "Adjustments to income from Schedule 1, line 26", and line 11a is
+"Subtract line 10 from line 9. This is your adjusted gross income."]
+
+```catala
+scope AdjustedGrossIncome:
+  definition adjustments_to_income equals
+    educator_expense_deduction
+    + hsa_deduction
+    + student_loan_interest_deduction
+
+  definition adjusted_gross_income equals
+    total_income - adjustments_to_income
+```
+
+### § 62(a)(2)(D) — Certain expenses of early childhood, elementary, and secondary school teachers
+
+The deductions allowed by section 162 which consist of expenses, not in
+excess of $250, paid or incurred by an eligible educator—
+(i) by reason of the participation of the educator in professional
+development courses related to the curriculum in which the educator provides
+instruction or to the students for which the educator provides instruction,
+and
+(ii) in connection with books, supplies (other than nonathletic supplies for
+courses of instruction in health or physical education), computer equipment
+(including related software and services) and other equipment, and
+supplementary materials used by the eligible educator in the classroom.
+
+§ 62(d)(1)(A): the term "eligible educator" means, with respect to any
+taxable year, an individual who is an early childhood or kindergarten
+through grade 12 teacher, instructor, counselor, principal, or aide in a
+school for at least 900 hours during a school year.
+
+The inputs are the qualified expenses of an eligible educator, already
+reduced by the amounts excludable under sections 135, 529(c)(1) and
+530(d)(2) (§ 62(d)(2)); they are $0 for someone who is not an eligible
+educator.
+
+The $250 amount is adjusted for inflation under § 62(d)(3). For 2025,
+Rev. Proc. 2024-40, section 2.13: "[...] the amount of the deduction allowed
+under § 162 that consists of expenses paid or incurred by an eligible
+educator [...] is $300."
+
+```catala
+scope AdjustedGrossIncome:
+  definition educator_expense_limit equals $300
+```
+
+Schedule 1, line 11 instructions (2025): "If you and your spouse are filing
+jointly and both of you were eligible educators, the maximum deduction is
+$600. However, neither spouse can deduct more than $300 of their qualified
+expenses on line 11."
+
+A spouse's expenses are only accepted on a joint return.
+
+```catala
+scope AdjustedGrossIncome:
+  assertion spouse_educator_expenses = $0 or joint_return
+
+  definition educator_expense_deduction equals
+    (Money.min of taxpayer_educator_expenses, educator_expense_limit)
+    + (Money.min of spouse_educator_expenses, educator_expense_limit)
+```
+
+### § 62(a)(19) — Health savings accounts
+
+The deduction allowed by section 223.
+
+#### 26 U.S.C. § 223 — Health savings accounts
+
+(a) Deduction allowed. In the case of an individual who is an eligible
+individual for any month during the taxable year, there shall be allowed as a
+deduction for the taxable year an amount equal to the aggregate amount paid
+in cash during such taxable year by or on behalf of such individual to a
+health savings account of such individual.
+
+(b)(1) In general. The amount allowable as a deduction under subsection (a)
+to an individual for the taxable year shall not exceed the sum of the monthly
+limitations for months during such taxable year that the individual is an
+eligible individual.
+
+(b)(2) Monthly limitation. The monthly limitation for any month is 1⁄12 of—
+(A) in the case of an eligible individual who has self-only coverage under a
+high deductible health plan as of the first day of such month, $2,250.
+(B) in the case of an eligible individual who has family coverage under a
+high deductible health plan as of the first day of such month, $4,500.
+
+(b)(8)(A) [...] an individual who is an eligible individual during the last
+month of such taxable year shall be treated— (i) as having been an eligible
+individual during each of the months in such taxable year [...].
+
+Simplification: one HSA per return, owned by the taxpayer, who is an
+eligible individual in December 2025 with the same coverage all year. Under
+(b)(8) the twelve monthly limitations then add up to the full annual amount.
+The $2,250 and $4,500 amounts are adjusted for inflation; for 2025,
+Rev. Proc. 2024-25, section 2.01(1): "the annual limitation on deductions
+under § 223(b)(2)(A) for an individual with self-only coverage under a high
+deductible health plan is $4,300. [...] the annual limitation on deductions
+under § 223(b)(2)(B) for an individual with family coverage under a high
+deductible health plan is $8,550."
+
+(b)(3)(A) In the case of an individual who has attained age 55 before the
+close of the taxable year, the applicable limitation under subparagraphs (A)
+and (B) of paragraph (2) shall be increased by the additional contribution
+amount. (B) [...] 2009 and thereafter: $1,000.
+
+```catala
+scope AdjustedGrossIncome:
+  definition hsa_annual_limitation equals
+    match hsa_coverage with pattern
+    -- NoHsaCoverage: $0
+    -- SelfOnly: $4,300 + (if hsa_age_55_or_older then $1,000 else $0)
+    -- Family: $8,550 + (if hsa_age_55_or_older then $1,000 else $0)
+```
+
+(b)(4) Coordination with other contributions. The limitation which would
+(but for this paragraph) apply under this subsection to an individual for any
+taxable year shall be reduced (but not below zero) by the sum of— [...]
+(B) the aggregate amount contributed to health savings accounts of such
+individual which is excludable from the taxpayer's gross income for such
+taxable year under section 106(d) (and such amount shall not be allowed as a
+deduction under subsection (a)), [...]
+
+Employer contributions (excludable under § 106(d)) are an input; Archer MSA
+payments (b)(4)(A) and IRA transfers (b)(4)(C) are not covered.
+
+```catala
+scope AdjustedGrossIncome:
+  definition hsa_limitation equals
+    Money.positive of (hsa_annual_limitation - hsa_employer_contributions)
+```
+
+(b)(6) Denial of deduction to dependents. No deduction shall be allowed
+under this section to any individual with respect to whom a deduction under
+section 151 is allowable to another taxpayer [...].
+
+The input `hsa_own_contributions` is the amount paid by or on behalf of the
+taxpayer other than the employer contributions above (which "shall not be
+allowed as a deduction"). Schedule 1, line 13 instructions: "contributions
+(other than employer contributions, rollovers, and qualified HSA funding
+distributions from an IRA)".
+
+```catala
+scope AdjustedGrossIncome:
+  definition hsa_deduction equals
+    if can_be_claimed_as_dependent then $0
+    else Money.min of hsa_own_contributions, hsa_limitation
+```
+
+### § 62(a)(17) — Interest on education loans
+
+The deduction allowed by section 221.
+
+#### 26 U.S.C. § 221 — Interest on education loans
+
+(a) Allowance of deduction. In the case of an individual, there shall be
+allowed as a deduction for the taxable year an amount equal to the interest
+paid by the taxpayer during the taxable year on any qualified education loan.
+
+(b)(1) In general. Except as provided in paragraph (2), the deduction allowed
+by subsection (a) for the taxable year shall not exceed $2,500.
+
+The input is the interest paid on qualified education loans (§ 221(d)(1)).
+
+```catala
+scope AdjustedGrossIncome:
+  definition student_loan_interest_before_limitation equals
+    Money.min of student_loan_interest_paid, $2,500
+```
+
+(b)(2) Limitation based on modified adjusted gross income.
+(A) In general. The amount which would (but for this paragraph) be allowable
+as a deduction under this section shall be reduced (but not below zero) by
+the amount determined under subparagraph (B).
+(B) Amount of reduction. The amount determined under this subparagraph is
+the amount which bears the same ratio to the amount which would be so taken
+into account as—
+(i) the excess of—
+(I) the taxpayer's modified adjusted gross income for such taxable year,
+over
+(II) $50,000 ($100,000 in the case of a joint return), bears to
+(ii) $15,000 ($30,000 in the case of a joint return).
+
+The $50,000 and $100,000 amounts are adjusted for inflation under § 221(f).
+For 2025, Rev. Proc. 2024-40, section 2.30: the deduction "begins to phase
+out [...] for taxpayers with modified adjusted gross income in excess of
+$85,000 ($170,000 for joint returns), and is completely phased out for
+taxpayers with modified adjusted gross income of $100,000 or more ($200,000
+or more for joint returns)." The $15,000 and $30,000 amounts are not
+adjusted.
+
+```catala
+scope AdjustedGrossIncome:
+  definition student_loan_phase_out_start equals
+    if joint_return then $170,000 else $85,000
+
+  definition student_loan_phase_out_range equals
+    if joint_return then $30,000 else $15,000
+```
+
+The ratio is used exactly, as in the statute. The worksheet's line 7 asks for
+the ratio "rounded to at least three places", which an exact ratio
+satisfies; a ratio above 1 is limited to 1 ("reduced (but not below
+zero)").
+
+```catala
+scope AdjustedGrossIncome:
+  definition student_loan_reduction_ratio equals
+    if student_loan_modified_agi <= student_loan_phase_out_start then 0.0
+    else if student_loan_modified_agi - student_loan_phase_out_start
+            >= student_loan_phase_out_range then 1.0
+    else
+      (student_loan_modified_agi - student_loan_phase_out_start)
+      / student_loan_phase_out_range
+```
+
+(C) Modified adjusted gross income. The term "modified adjusted gross
+income" means adjusted gross income determined— (i) without regard to this
+section and sections 85(c) 911, 931, and 933, and (ii) after application of
+sections 86, 135, 137, 219, and 469.
+
+In the worksheet: line 2 is Form 1040 line 9 (total income), line 3 the
+other adjustments on Schedule 1 (lines 11 through 20, and 23 and 25), and
+line 4 is line 2 minus line 3. Here the other adjustments are educator
+expenses and the HSA deduction. The exclusions under sections 911, 931 and
+933 are not modeled.
+
+```catala
+scope AdjustedGrossIncome:
+  definition student_loan_modified_agi equals
+    total_income - educator_expense_deduction - hsa_deduction
+```
+
+(c) Dependents not eligible for deduction. No deduction shall be allowed by
+this section to an individual for the taxable year if a deduction under
+section 151 with respect to such individual is allowed to another taxpayer
+for the taxable year beginning in the calendar year in which such
+individual's taxable year begins.
+
+(e)(2) Married couples must file joint return. If the taxpayer is married at
+the close of the taxable year, the deduction shall be allowed under
+subsection (a) only if the taxpayer and the taxpayer's spouse file a joint
+return for the taxable year.
+
+Among the filing statuses, married filing separately is the married
+individual not filing jointly.
+
+```catala
+scope AdjustedGrossIncome:
+  definition student_loan_interest_deduction equals
+    if can_be_claimed_as_dependent or
+       filing_status with pattern
+         Standard_deduction.FilingStatus.MarriedFilingSeparately
+    then $0
+    else
+      student_loan_interest_before_limitation
+      - student_loan_interest_before_limitation * student_loan_reduction_ratio
+```

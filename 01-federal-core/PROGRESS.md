@@ -1,28 +1,27 @@
-# Stage 1 — Federal core (tax year 2025): progress
+# Federal core (tax year 2025): progress
 
-## Done (51 tests, all passing)
+## Done (66 tests, all passing)
 
 | Rule | File | Tests |
 |---|---|---|
-| Basic standard deduction, § 63(c)(2), (c)(7) | `standard_deduction.catala_en` | 5 |
-| Additional standard deduction for aged/blind, § 63(c)(3), (f) | `standard_deduction.catala_en` | via taxable income |
+| Standard deduction: basic, § 63(c)(2), (c)(7); aged/blind, § 63(c)(3), (f) | `standard_deduction.catala_en` | 5 + via taxable income |
 | Senior deduction, § 151(d)(5)(C), with phase-out | `senior_deduction.catala_en` | via taxable income |
 | Taxable income for non-itemizers, § 63(b), floored at zero (Form 1040 line 15) | `taxable_income.catala_en` | 9 |
 | Rate tables, § 1(j) / Rev. Proc. 2024-40; IRS Tax Table below $100,000 | `tax_brackets.catala_en` | 28 |
 | End-to-end: filing status + AGI → taxable income → tax | `federal_income_tax.catala_en` | 9 |
+| Stage 2 — AGI, § 62: total income minus educator expenses, HSA, student loan interest | `agi.catala_en` | 15 |
 
-The Tax Table model was also checked once against every row and filing
-status column of the 2025 Tax Table (16,496 checks, no mismatches).
+The Tax Table model was checked once against all 16,496 table entries.
 
-## Not covered yet
+## Not yet covered
 
-- Computing AGI itself (§ 62); AGI is an input
-- Itemized deductions (§ 63(a)); dependents' standard deduction (§ 63(c)(5))
-- Other § 63(b) deductions: § 199A, tips, overtime, car loan interest, etc.
-- Capital gains rates, kiddie tax, credits, other taxes
-- Spouse's aged/blind amounts on a separate return; modified AGI exclusions
-- Any tax year other than 2025
+- AGI: other income items separately (only one "other income" number); not yet connected to the tax calculation
+- AGI adjustments: Schedule 1 lines 12, 14–20 (reservists/artists, moving, SE tax, SEP/SIMPLE, SE health insurance, early withdrawal, alimony, IRA), 23 (Archer MSA), 24 (other)
+- HSA: partial-year months, Medicare months, married family split (§ 223(b)(5)), Archer MSA, IRA transfers, spouse's HSA
+- Modified AGI exclusions (§§ 911, 931, 933)
+- Itemized deductions (§ 63(a)); dependents' standard deduction (§ 63(c)(5)); other § 63(b) deductions
+- Capital gains rates, kiddie tax, credits, other taxes; years other than 2025
 
 ## Next
 
-Stage 2: the federal items FAFSA uses, starting with AGI.
+Stage 2: connect AGI to the tax calculation, then the other federal items FAFSA uses.

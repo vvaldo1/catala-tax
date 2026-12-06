@@ -1,0 +1,90 @@
+Document: 2025 Instructions for Form 1040 and 1040-SR (i1040gi),
+          Schedule 1 lines 11, 13, and 21, and the Student Loan Interest
+          Deduction Worksheet (excerpts)
+Source: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf
+Full document saved alongside as: i1040gi-2025.pdf
+Pages: PDF pages 93 (lines 11 and 13), 98 (line 21), 99 (worksheet) of 126
+Retrieved: 2026-12-06
+Note: Hyphens that only split words across printed lines have been joined.
+Text not relevant here is omitted and marked [...].
+========================================================================
+
+[Page 93]
+
+Line 13
+
+Health Savings Account (HSA) Deduction
+
+You may be able to take this deduction if contributions (other than employer
+contributions, rollovers, and qualified HSA funding distributions from an IRA)
+were made to your HSA for 2025. See Form 8889.
+
+[...]
+
+Line 11
+
+Educator Expenses
+
+If you were an eligible educator in 2025, you can deduct on line 11 up to
+$300 of qualified expenses you paid in 2025. If you and your spouse are
+filing jointly and both of you were eligible educators, the maximum deduction
+is $600. However, neither spouse can deduct more than $300 of their qualified
+expenses on line 11. An eligible educator is a kindergarten through grade 12
+teacher, instructor, counselor, principal, or aide who worked in a school for
+at least 900 hours during a school year.
+
+[...]
+
+[Page 98]
+
+Line 21
+
+Student Loan Interest Deduction
+
+You can take this deduction only if all of the following apply.
+
+• You paid interest in 2025 on a qualified student loan (defined later).
+
+• Your filing status is any status except married filing separately.
+
+• Your modified adjusted gross income (AGI) is less than $100,000 if single,
+  head of household, or qualifying surviving spouse; $200,000 if married
+  filing jointly. Use lines 2 through 4 of the worksheet in these
+  instructions to figure your modified AGI.
+
+• You, or your spouse if filing jointly, aren't claimed as a dependent on
+  someone else's (such as your parent's) 2025 tax return.
+
+[...]
+
+Use the worksheet in these instructions to figure your student loan interest
+deduction.
+
+Exception. Use Pub. 970 instead of the worksheet in these instructions to
+figure your student loan interest deduction if you file Form 2555 or 4563, or
+you exclude income from sources within Puerto Rico.
+
+[...]
+
+[Page 99]
+
+Student Loan Interest Deduction Worksheet—Schedule 1, Line 21
+
+1. Enter the total interest you paid in 2025 on qualified student loans (see
+   the instructions for line 21). Don't enter more than $2,500
+2. Enter the amount from Form 1040 or 1040-SR, line 9
+3. Enter the total of the amounts from Schedule 1, lines 11 through 20, and
+   23 and 25
+4. Subtract line 3 from line 2
+5. Enter the amount shown below for your filing status.
+   • Single, head of household, or qualifying surviving spouse—$85,000
+   • Married filing jointly—$170,000
+6. Is the amount on line 4 more than the amount on line 5?
+   No. Skip lines 6 and 7, enter -0- on line 8, and go to line 9.
+   Yes. Subtract line 5 from line 4
+7. Divide line 6 by $15,000 ($30,000 if married filing jointly). Enter the
+   result as a decimal (rounded to at least three places). If the result is
+   1.000 or more, enter 1.000
+8. Multiply line 1 by line 7
+9. Student loan interest deduction. Subtract line 8 from line 1. Enter the
+   result here and on Schedule 1, line 21.
