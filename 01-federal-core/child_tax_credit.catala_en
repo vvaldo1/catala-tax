@@ -1,0 +1,200 @@
+# Child tax credit and credit for other dependents (nonrefundable) — tax year 2025
+
+> Module Child_tax_credit
+
+> Using Standard_deduction
+
+Sources (all saved in `sources/2025/`):
+
+- 26 U.S.C. § 24, as amended by Public Law 119-21: `26-usc-24.txt`
+  (retrieved 2026-12-06 from https://uscode.house.gov/us/usc/t26/s24/).
+- Public Law 119-21, section 70104 (139 Stat. 160–161):
+  `pl-119-21-sec-70104.txt`. Under section 70104(f) its amendments "shall
+  apply to taxable years beginning after December 31, 2024".
+- 26 U.S.C. § 26: `26-usc-26.txt` (retrieved 2026-12-06 from
+  https://uscode.house.gov/us/usc/t26/s26/).
+- Schedule 8812 (Form 1040) (2025), Part I: `f1040s8-2025.pdf`, and its
+  instructions, including Credit Limit Worksheet A: `i1040s8-2025.pdf`
+  (from https://www.irs.gov/pub/irs-prior/).
+
+Scope of this file: the nonrefundable child tax credit and credit for other
+dependents (Schedule 8812 lines 4 through 14). Not covered: the refundable
+additional child tax credit (Parts II-A and II-B), Credit Limit Worksheet B,
+other taxes and credits that change the tax limit, the exclusions added to
+modified AGI (lines 2a–2c), who counts as a qualifying child or dependent
+(§§ 24(c), 152; the counts are inputs), and § 24(e)(2), (f) and (g).
+
+## Declarations
+
+```catala-metadata
+declaration scope ChildTaxCredit:
+  input filing_status content Standard_deduction.FilingStatus
+  input taxable_year content integer
+  input modified_adjusted_gross_income content money
+  input tax_liability content money
+  context number_of_qualifying_children content integer
+  context number_of_other_dependents content integer
+  context taxpayer_ssn_requirement_met content boolean
+  internal children_allowed_child_credit content integer
+  internal dependents_allowed_partial_credit content integer
+  internal threshold_amount content money
+  internal reduction content money
+  output credit_before_phase_out content money
+  output credit_after_phase_out content money
+  output nonrefundable_credit content money
+```
+
+Like the other files, this one only models 2025. The counts default to zero
+and the taxpayer's SSN requirement to met; a caller that knows the
+taxpayer's situation sets them.
+
+```catala
+scope ChildTaxCredit:
+  assertion taxable_year = 2025
+  assertion number_of_qualifying_children >= 0
+  assertion number_of_other_dependents >= 0
+
+  definition number_of_qualifying_children equals 0
+  definition number_of_other_dependents equals 0
+  definition taxpayer_ssn_requirement_met equals true
+```
+
+The input `number_of_qualifying_children` counts qualifying children under
+17 with the required social security number (Schedule 8812 line 4). The input
+`number_of_other_dependents` counts the other dependents, "including any
+qualifying children who are not under age 17 or who do not have the required
+social security number" (Schedule 8812 line 6).
+
+## 26 U.S.C. § 24(a) — Allowance of credit
+
+There shall be allowed as a credit against the tax imposed by this chapter
+for the taxable year with respect to each qualifying child of the taxpayer
+for which the taxpayer is allowed a deduction under section 151 an amount
+equal to $1,000.
+
+§ 24(h)(1): In the case of a taxable year beginning after December 31, 2017,
+this section shall be applied as provided in paragraphs (2) through (7).
+
+§ 24(h)(2) Credit amount: Subsection (a) shall be applied by substituting
+"$2,200" for "$1,000".
+
+(The $2,200 amount is adjusted for inflation only for taxable years
+beginning after 2025, § 24(i)(2).)
+
+### § 24(h)(7) — Social security number required
+
+(A) In general.—No credit shall be allowed under this section to a taxpayer
+with respect to any qualifying child unless the taxpayer includes on the
+return of tax for the taxable year—
+(i) the taxpayer's social security number (or, in the case of a joint
+return, the social security number of at least 1 spouse), and
+(ii) the social security number of such qualifying child.
+
+Clause (ii) is part of the input count (children without the required SSN
+are counted as other dependents). Clause (i) is the input
+`taxpayer_ssn_requirement_met`.
+
+### § 24(h)(4) — Partial credit allowed for certain other dependents
+
+(A) In general.—The credit determined under subsection (a) (after the
+application of paragraph (2)) shall be increased by $500 for each dependent
+of the taxpayer (as defined in section 152) other than a qualifying child
+described in subsection (c).
+
+(C) Certain qualifying children.—In the case of any qualifying child with
+respect to whom a credit is not allowed under this section by reason of
+paragraph (7), such child shall be treated as a dependent to whom
+subparagraph (A) applies.
+
+```catala
+scope ChildTaxCredit:
+  definition children_allowed_child_credit equals
+    if taxpayer_ssn_requirement_met then number_of_qualifying_children
+    else 0
+
+  definition dependents_allowed_partial_credit equals
+    if taxpayer_ssn_requirement_met then number_of_other_dependents
+    else number_of_other_dependents + number_of_qualifying_children
+```
+
+Schedule 8812: line 5 "Multiply line 4 by $2,200", line 7 "Multiply line 6
+by $500", line 8 "Add lines 5 and 7".
+
+```catala
+scope ChildTaxCredit:
+  definition credit_before_phase_out equals
+    ($2,200 * (decimal of children_allowed_child_credit))
+    + ($500 * (decimal of dependents_allowed_partial_credit))
+```
+
+## 26 U.S.C. § 24(b)(1) — Limitation based on adjusted gross income
+
+The amount of the credit allowable under subsection (a) shall be reduced
+(but not below zero) by $50 for each $1,000 (or fraction thereof) by which
+the taxpayer's modified adjusted gross income exceeds the threshold amount.
+For purposes of the preceding sentence, the term "modified adjusted gross
+income" means adjusted gross income increased by any amount excluded from
+gross income under section 911, 931, or 933.
+
+The exclusions under sections 911, 931 and 933 are not modeled; callers pass
+modified adjusted gross income (Schedule 8812 line 3) directly.
+
+§ 24(h)(3) Limitation: In lieu of the amount determined under subsection
+(b)(2), the threshold amount shall be $400,000 in the case of a joint return
+($200,000 in any other case).
+
+```catala
+scope ChildTaxCredit:
+  definition threshold_amount equals
+    if filing_status with pattern
+         Standard_deduction.FilingStatus.MarriedFilingJointly
+    then $400,000
+    else $200,000
+```
+
+"For each $1,000 (or fraction thereof)": Schedule 8812 line 10, "If more than
+zero and not a multiple of $1,000, enter the next multiple of $1,000", and
+line 11, "Multiply line 10 by 5% (0.05)". The number of $1,000 steps is the
+excess divided by $1,000, rounded up to a whole number.
+
+```catala
+scope ChildTaxCredit:
+  definition reduction equals
+    $50 * (Decimal.round_by_excess of
+      ((Money.positive of
+          (modified_adjusted_gross_income - threshold_amount))
+       / $1,000))
+```
+
+Line 12: "Is the amount on line 8 more than the amount on line 11? No. Stop
+here. [...] Yes. Subtract line 11 from line 8." The reduction applies to the
+whole credit of line 8, because § 24(h)(4)(A) increases "the credit
+determined under subsection (a)".
+
+```catala
+scope ChildTaxCredit:
+  definition credit_after_phase_out equals
+    Money.positive of (credit_before_phase_out - reduction)
+```
+
+## 26 U.S.C. § 26(a) — Limitation based on amount of tax
+
+The aggregate amount of credits allowed by this subpart for the taxable year
+shall not exceed the sum of—
+(1) the taxpayer's regular tax liability for the taxable year reduced by the
+foreign tax credit allowable under section 27, and
+(2) the tax imposed by section 55(a) for the taxable year.
+
+Schedule 8812 line 13 is the amount from Credit Limit Worksheet A: Form 1040
+line 18 minus certain credits from Schedule 3. Line 14: "Enter the smaller of
+line 12 or line 13. This is your child tax credit and credit for other
+dependents." No Schedule 2 taxes or Schedule 3 credits are modeled, so the
+limit is the input `tax_liability` (Form 1040 line 18).
+
+```catala
+scope ChildTaxCredit:
+  assertion tax_liability >= $0
+
+  definition nonrefundable_credit equals
+    Money.min of credit_after_phase_out, tax_liability
+```

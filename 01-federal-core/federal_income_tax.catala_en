@@ -10,19 +10,24 @@
 
 > Using Tax_brackets
 
+> Using Child_tax_credit
+
 This file connects the pieces built so far. It takes a filing status, the
 income items and the adjustments for 2025, computes adjusted gross income
 (`agi.catala_en`), then taxable income (`taxable_income.catala_en`), and
 then the income tax on it (`tax_brackets.catala_en`: the IRS Tax Table below
-$100,000, the rate tables from $100,000 up). No new law is encoded here;
-each step cites its own sources in its own file.
+$100,000, the rate tables from $100,000 up), and finally the tax after the
+nonrefundable child tax credit and credit for other dependents
+(`child_tax_credit.catala_en`). No new law is encoded here; each step cites
+its own sources in its own file.
 
 Same limits as those files: income is wages, taxable interest, ordinary
 dividends and one "other income" number; the only adjustments are educator
 expenses, the HSA deduction and student loan interest; non-itemizers only;
 the standard deduction (basic plus aged/blind amounts) and the deduction for
-seniors are the only deductions from AGI; no capital gains rates, and no
-credits or other taxes.
+seniors are the only deductions from AGI; no capital gains rates; the only
+credit is the nonrefundable child tax credit and credit for other dependents;
+no other taxes (Schedule 2) or other credits (Schedule 3).
 
 Dependents are not covered end to end: the standard deduction of someone who
 can be claimed as a dependent is limited by § 63(c)(5), which is not
@@ -47,13 +52,19 @@ declaration scope FederalIncomeTax:
   context taxpayer_blind content boolean
   context spouse_age_65_or_older content boolean
   context spouse_blind content boolean
+  context number_of_qualifying_children content integer
+  context number_of_other_dependents content integer
+  context taxpayer_ssn_requirement_met content boolean
   internal taxable_year content integer
   agi_step scope Agi.AdjustedGrossIncome
   taxable_income_step scope Taxable_income.TaxableIncome
   income_tax_step scope Tax_brackets.IncomeTax
+  credit_step scope Child_tax_credit.ChildTaxCredit
   output adjusted_gross_income content money
   output taxable_income content money
   output income_tax content money
+  output child_tax_credit content money
+  output tax_after_credits content money
 ```
 
 The components only implement the 2025 amounts.
@@ -64,7 +75,9 @@ scope FederalIncomeTax:
 ```
 
 The adjustments default to zero and the HSA coverage to none. The boxes for
-age and blindness default to "not checked", as on Form 1040.
+age and blindness default to "not checked", as on Form 1040. The numbers of
+qualifying children and other dependents default to zero, and the
+taxpayer's SSN requirement for the child tax credit to met.
 
 ```catala
 scope FederalIncomeTax:
@@ -79,6 +92,9 @@ scope FederalIncomeTax:
   definition taxpayer_blind equals false
   definition spouse_age_65_or_older equals false
   definition spouse_blind equals false
+  definition number_of_qualifying_children equals 0
+  definition number_of_other_dependents equals 0
+  definition taxpayer_ssn_requirement_met equals true
 ```
 
 Step 1 — adjusted gross income: total income (Form 1040, line 9) minus the
@@ -138,4 +154,39 @@ scope FederalIncomeTax:
   definition income_tax_step.taxable_income equals taxable_income
 
   definition income_tax equals income_tax_step.tax
+```
+
+Step 4 — tax after the child tax credit and credit for other dependents.
+
+Form 1040 (2025), `sources/2025/f1040-2025.pdf`:
+Line 18: Add lines 16 and 17.
+Line 19: Child tax credit or credit for other dependents from Schedule 8812.
+Line 20: Amount from Schedule 3, line 8.
+Line 21: Add lines 19 and 20.
+Line 22: Subtract line 21 from line 18. If zero or less, enter -0-.
+
+Line 17 (Schedule 2) and line 20 (Schedule 3) are not modeled, so line 18
+is the line 16 tax and line 21 is the line 19 credit. Schedule 8812 is
+computed with the AGI from step 1 as modified AGI (its line 1 is Form 1040
+line 11a; the exclusions on its lines 2a–2c are not modeled) and the line 18
+tax as the limit of Credit Limit Worksheet A.
+
+```catala
+scope FederalIncomeTax:
+  definition credit_step.filing_status equals filing_status
+  definition credit_step.taxable_year equals taxable_year
+  definition credit_step.modified_adjusted_gross_income
+    equals adjusted_gross_income
+  definition credit_step.tax_liability equals income_tax
+  definition credit_step.number_of_qualifying_children
+    equals number_of_qualifying_children
+  definition credit_step.number_of_other_dependents
+    equals number_of_other_dependents
+  definition credit_step.taxpayer_ssn_requirement_met
+    equals taxpayer_ssn_requirement_met
+
+  definition child_tax_credit equals credit_step.nonrefundable_credit
+
+  definition tax_after_credits equals
+    Money.positive of (income_tax - child_tax_credit)
 ```

@@ -1,0 +1,88 @@
+Document: Public Law 119-21 (H.R. 1, July 4, 2025), section 70104
+          "Extension and enhancement of increased child tax credit"
+          (amends 26 U.S.C. 24(h) and (i))
+Source: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+Statutes at Large: 139 Stat. 160-161
+Retrieved: 2026-12-06
+Note: Verbatim text of the section as published by GPO, including GPO's
+page and <<NOTE>> markers.
+========================================================================
+
+SEC. 70104. EXTENSION AND ENHANCEMENT OF INCREASED CHILD TAX 
+                            CREDIT.
+
+    (a) Extension and Increase of Expanded Child Tax Credit.--Section 
+24(h) is amended--
+            (1) in paragraph (1), by striking ``, and before January 1, 
+        2026'',
+            (2) in paragraph (2), by striking ``$2,000'' and inserting 
+        ``$2,200'', and
+            (3) by striking ``2018 Through 2025'' in the heading and 
+        inserting ``Beginning After 2017''.
+
+    (b) Social Security Number Required.--Section 24(h)(7) is amended to 
+read as follows:
+            ``(7) Social security number required.--
+                    ``(A) In general.--No credit shall be allowed under 
+                this section to a taxpayer with respect to any 
+                qualifying child unless the taxpayer includes on the 
+                return of tax for the taxable year--
+                          ``(i) the taxpayer's social security number 
+                      (or, in the case of a joint return, the social 
+                      security number of at least 1 spouse), and
+                          ``(ii) the social security number of such 
+                      qualifying child.
+                    ``(B) <<NOTE: Definition.>> Social security 
+                number.--For purposes of this paragraph, the term 
+                `social security number' means a social security number 
+                issued to an individual by the Social Security 
+                Administration, but only if the social security number 
+                is issued--
+                          ``(i) to a citizen of the United States or 
+                      pursuant to subclause (I) (or that portion of 
+                      subclause (III) that relates to subclause (I)) of 
+                      section 205(c)(2)(B)(i) of the Social Security 
+                      Act, and
+                          ``(ii) before the due date for such return.''.
+
+    (c) Inflation Adjustments.--Section 24(i) is amended to read as 
+follows:
+    ``(i) <<NOTE: Effective dates.>> Inflation Adjustments.--
+            ``(1) Maximum amount of refundable credit.--In the case of a 
+        taxable year beginning after 2024, the $1,400 amount in 
+        subsection (h)(5) shall be increased by an amount equal to--
+                    ``(A) such dollar amount, multiplied by
+                    ``(B) the cost-of-living adjustment determined under 
+                section 1(f)(3) for the calendar year in which the 
+                taxable
+
+[[Page 139 STAT. 161]]
+
+                year begins, determined by substituting `2017' for 
+                `2016' in subparagraph (A)(ii) thereof.
+            ``(2) Special rule for adjustment of credit amount.--In the 
+        case of a taxable year beginning after 2025, the $2,200 amount 
+        in subsection (h)(2) shall be increased by an amount equal to--
+                    ``(A) such dollar amount, multiplied by
+                    ``(B) the cost-of-living adjustment determined under 
+                section 1(f)(3) for the calendar year in which the 
+                taxable year begins, determined by substituting `2024' 
+                for `2016' in subparagraph (A)(ii) thereof.
+            ``(3) Rounding.--If any increase under this subsection is 
+        not a multiple of $100, such increase shall be rounded to the 
+        next lowest multiple of $100.''.
+
+    (d) Conforming Amendment.--Section 24(h)(5) is amended to read as 
+follows:
+            ``(5) <<NOTE: Applicability.>> Maximum amount of refundable 
+        credit.--The amount determined under subsection (d)(1)(A) with 
+        respect to any qualifying child shall not exceed $1,400, and 
+        such subsection shall be applied without regard to paragraph (4) 
+        of this subsection.''.
+
+    (e) Omission of Correct Social Security Number Treated as 
+Mathematical or Clerical Error.--Section 6213(g)(2)(I) is amended by 
+striking ``section 24(e)'' and inserting ``section 24''.
+    (f) <<NOTE: 26 USC 24 note.>> Effective Date.--The amendments made 
+by this section shall apply to taxable years beginning after December 
+31, 2024.

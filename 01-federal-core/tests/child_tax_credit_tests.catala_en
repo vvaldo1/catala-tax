@@ -1,0 +1,180 @@
+# Tests — child tax credit and credit for other dependents (nonrefundable), 2025
+
+> Using Child_tax_credit
+
+> Using Standard_deduction
+
+Every expected answer below was worked out by hand, before the code was
+written, following the 2025 Schedule 8812 Part I
+(`sources/2025/f1040s8-2025.pdf`) and Credit Limit Worksheet A in its
+instructions (`sources/2025/i1040s8-2025.pdf`), with the amounts of
+26 U.S.C. § 24 as amended by Public Law 119-21 § 70104:
+
+- line 5 = line 4 × $2,200; line 7 = line 6 × $500; line 8 = line 5 + line 7
+- line 9 = $400,000 (joint) or $200,000 (others)
+- line 10 = line 3 − line 9, rounded up to the next multiple of $1,000 (0 if
+  zero or less); line 11 = line 10 × 5%
+- line 12 = line 8 − line 11 (0 if line 11 is not less than line 8)
+- line 13 = Credit Limit Worksheet A = Form 1040 line 18 (the tax here)
+- line 14 = smaller of line 12 and line 13
+
+```catala
+#[test]
+declaration scope TestJointTwoChildrenOneOther:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestJointTwoChildrenOneOther:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $120,000
+  definition computation.tax_liability equals $10,000
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.number_of_other_dependents equals 1
+  # Line 5: 2 x 2,200 = 4,400; line 7: 1 x 500 = 500; line 8: 4,900
+  # Line 10: 120,000 - 400,000 <= 0 -> 0; line 11: 0; line 12: 4,900
+  # Line 13: 10,000; line 14: min(4,900, 10,000) = 4,900
+  assertion computation.credit_before_phase_out = $4,900
+  assertion computation.credit_after_phase_out = $4,900
+  assertion computation.nonrefundable_credit = $4,900
+
+#[test]
+declaration scope TestJointPhaseOutRoundedUp:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestJointPhaseOutRoundedUp:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $412,300
+  definition computation.tax_liability equals $90,000
+  definition computation.number_of_qualifying_children equals 3
+  # Line 5: 3 x 2,200 = 6,600; line 7: 0; line 8: 6,600
+  # Line 10: 412,300 - 400,000 = 12,300 -> next multiple of 1,000 = 13,000
+  # Line 11: 13,000 x 5% = 650; line 12: 6,600 - 650 = 5,950
+  # Line 14: min(5,950, 90,000) = 5,950
+  assertion computation.credit_after_phase_out = $5,950
+  assertion computation.nonrefundable_credit = $5,950
+
+#[test]
+declaration scope TestJointAtThreshold:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestJointAtThreshold:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $400,000
+  definition computation.tax_liability equals $80,000
+  definition computation.number_of_qualifying_children equals 1
+  # Line 8: 2,200; line 10: 400,000 - 400,000 = 0 -> 0; line 11: 0
+  # Line 12: 2,200; line 14: 2,200
+  assertion computation.nonrefundable_credit = $2,200
+
+#[test]
+declaration scope TestSinglePhaseOutExactMultiple:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestSinglePhaseOutExactMultiple:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $210,000
+  definition computation.tax_liability equals $45,000
+  definition computation.number_of_qualifying_children equals 1
+  definition computation.number_of_other_dependents equals 1
+  # Line 8: 2,200 + 500 = 2,700
+  # Line 10: 210,000 - 200,000 = 10,000 (already a multiple of 1,000)
+  # Line 11: 10,000 x 5% = 500; line 12: 2,700 - 500 = 2,200
+  # Line 14: min(2,200, 45,000) = 2,200
+  assertion computation.credit_after_phase_out = $2,200
+  assertion computation.nonrefundable_credit = $2,200
+
+#[test]
+declaration scope TestSeparateOneDollarOver:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestSeparateOneDollarOver:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingSeparately
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $200,001
+  definition computation.tax_liability equals $40,000
+  definition computation.number_of_qualifying_children equals 1
+  # Line 8: 2,200; line 9: 200,000 (all other filing statuses)
+  # Line 10: 200,001 - 200,000 = 1 -> next multiple of 1,000 = 1,000
+  # Line 11: 1,000 x 5% = 50; line 12: 2,200 - 50 = 2,150
+  # Line 14: 2,150
+  assertion computation.nonrefundable_credit = $2,150
+
+#[test]
+declaration scope TestSingleFullyPhasedOut:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestSingleFullyPhasedOut:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $250,000
+  definition computation.tax_liability equals $50,000
+  definition computation.number_of_qualifying_children equals 1
+  # Line 8: 2,200; line 10: 50,000; line 11: 50,000 x 5% = 2,500
+  # Line 12: 2,200 is not more than 2,500 -> 0 ("Stop here")
+  # Line 14: 0
+  assertion computation.credit_after_phase_out = $0
+  assertion computation.nonrefundable_credit = $0
+
+#[test]
+declaration scope TestHeadOfHouseholdLimitedByTax:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestHeadOfHouseholdLimitedByTax:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $40,000
+  definition computation.tax_liability equals $1,850
+  definition computation.number_of_qualifying_children equals 2
+  # Line 8: 2 x 2,200 = 4,400; line 10: 0; line 12: 4,400
+  # Line 13: 1,850 (tax); line 14: min(4,400, 1,850) = 1,850
+  # (the rest, 2,550, is not allowed here; it may count toward the
+  #  refundable additional child tax credit, which is not covered yet)
+  assertion computation.credit_after_phase_out = $4,400
+  assertion computation.nonrefundable_credit = $1,850
+
+#[test]
+declaration scope TestSingleZeroTax:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestSingleZeroTax:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $15,000
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 1
+  # Line 12: 2,200; line 13: 0; line 14: min(2,200, 0) = 0
+  # (instructions: "If the amount is zero, you cannot take either credit
+  #  because there is no tax to reduce.")
+  assertion computation.nonrefundable_credit = $0
+
+#[test]
+declaration scope TestJointTaxpayerSsnNotMet:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestJointTaxpayerSsnNotMet:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $80,000
+  definition computation.tax_liability equals $6,000
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.number_of_other_dependents equals 1
+  definition computation.taxpayer_ssn_requirement_met equals false
+  # § 24(h)(7)(A)(i) not met -> no $2,200 credit for the 2 children;
+  # § 24(h)(4)(C): they are treated as other dependents ($500 each).
+  # Line 4: 0; line 6: 2 + 1 = 3; line 7: 3 x 500 = 1,500; line 8: 1,500
+  # Line 10: 0; line 12: 1,500; line 14: min(1,500, 6,000) = 1,500
+  assertion computation.credit_before_phase_out = $1,500
+  assertion computation.nonrefundable_credit = $1,500
+```
