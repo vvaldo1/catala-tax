@@ -1,35 +1,57 @@
-# Federal income tax from adjusted gross income — tax year 2025
+# Federal income tax from income and adjustments — tax year 2025
 
 > Module Federal_income_tax
 
 > Using Standard_deduction
 
+> Using Agi
+
 > Using Taxable_income
 
 > Using Tax_brackets
 
-This file connects the pieces built so far. It takes a filing status and
-adjusted gross income for 2025, computes taxable income
-(`taxable_income.catala_en`), and then the income tax on it
-(`tax_brackets.catala_en`: the IRS Tax Table below $100,000, the rate tables
-from $100,000 up). No new law is encoded here; each step cites its own
-sources in its own file.
+This file connects the pieces built so far. It takes a filing status, the
+income items and the adjustments for 2025, computes adjusted gross income
+(`agi.catala_en`), then taxable income (`taxable_income.catala_en`), and
+then the income tax on it (`tax_brackets.catala_en`: the IRS Tax Table below
+$100,000, the rate tables from $100,000 up). No new law is encoded here;
+each step cites its own sources in its own file.
 
-Same limits as those files: non-itemizers only; the standard deduction
-(basic plus aged/blind amounts) and the deduction for seniors are the only
-deductions; no capital gains rates, and no credits or other taxes.
+Same limits as those files: income is wages, taxable interest, ordinary
+dividends and one "other income" number; the only adjustments are educator
+expenses, the HSA deduction and student loan interest; non-itemizers only;
+the standard deduction (basic plus aged/blind amounts) and the deduction for
+seniors are the only deductions from AGI; no capital gains rates, and no
+credits or other taxes.
+
+Dependents are not covered end to end: the standard deduction of someone who
+can be claimed as a dependent is limited by § 63(c)(5), which is not
+modeled. So "can be claimed as a dependent" is not an input here and keeps
+its default (no) in the AGI step.
 
 ```catala-metadata
 declaration scope FederalIncomeTax:
   input filing_status content Standard_deduction.FilingStatus
-  input adjusted_gross_income content money
+  input wages content money
+  input taxable_interest content money
+  input ordinary_dividends content money
+  input other_income content money
+  context taxpayer_educator_expenses content money
+  context spouse_educator_expenses content money
+  context student_loan_interest_paid content money
+  context hsa_coverage content Agi.HsaCoverage
+  context hsa_age_55_or_older content boolean
+  context hsa_own_contributions content money
+  context hsa_employer_contributions content money
   context taxpayer_age_65_or_older content boolean
   context taxpayer_blind content boolean
   context spouse_age_65_or_older content boolean
   context spouse_blind content boolean
   internal taxable_year content integer
+  agi_step scope Agi.AdjustedGrossIncome
   taxable_income_step scope Taxable_income.TaxableIncome
   income_tax_step scope Tax_brackets.IncomeTax
+  output adjusted_gross_income content money
   output taxable_income content money
   output income_tax content money
 ```
@@ -41,19 +63,54 @@ scope FederalIncomeTax:
   definition taxable_year equals 2025
 ```
 
-The boxes for age and blindness default to "not checked", as on Form 1040.
+The adjustments default to zero and the HSA coverage to none. The boxes for
+age and blindness default to "not checked", as on Form 1040.
 
 ```catala
 scope FederalIncomeTax:
+  definition taxpayer_educator_expenses equals $0
+  definition spouse_educator_expenses equals $0
+  definition student_loan_interest_paid equals $0
+  definition hsa_coverage equals Agi.HsaCoverage.NoHsaCoverage
+  definition hsa_age_55_or_older equals false
+  definition hsa_own_contributions equals $0
+  definition hsa_employer_contributions equals $0
   definition taxpayer_age_65_or_older equals false
   definition taxpayer_blind equals false
   definition spouse_age_65_or_older equals false
   definition spouse_blind equals false
 ```
 
-Step 1 — taxable income: adjusted gross income minus the standard deduction
+Step 1 — adjusted gross income: total income (Form 1040, line 9) minus the
+adjustments covered so far (26 U.S.C. § 62(a); Form 1040, line 11a).
+
+```catala
+scope FederalIncomeTax:
+  definition agi_step.filing_status equals filing_status
+  definition agi_step.taxable_year equals taxable_year
+  definition agi_step.wages equals wages
+  definition agi_step.taxable_interest equals taxable_interest
+  definition agi_step.ordinary_dividends equals ordinary_dividends
+  definition agi_step.other_income equals other_income
+  definition agi_step.taxpayer_educator_expenses
+    equals taxpayer_educator_expenses
+  definition agi_step.spouse_educator_expenses
+    equals spouse_educator_expenses
+  definition agi_step.student_loan_interest_paid
+    equals student_loan_interest_paid
+  definition agi_step.hsa_coverage equals hsa_coverage
+  definition agi_step.hsa_age_55_or_older equals hsa_age_55_or_older
+  definition agi_step.hsa_own_contributions equals hsa_own_contributions
+  definition agi_step.hsa_employer_contributions
+    equals hsa_employer_contributions
+
+  definition adjusted_gross_income equals agi_step.adjusted_gross_income
+```
+
+Step 2 — taxable income: adjusted gross income minus the standard deduction
 and the deduction for seniors (26 U.S.C. § 63(b)), not below zero (Form
-1040, line 15).
+1040, line 15). The taxable income step also uses this AGI as the modified
+AGI for the senior deduction's phase-out.
 
 ```catala
 scope FederalIncomeTax:
@@ -71,7 +128,7 @@ scope FederalIncomeTax:
   definition taxable_income equals taxable_income_step.taxable_income
 ```
 
-Step 2 — tax on taxable income (Form 1040, line 16): the Tax Table below
+Step 3 — tax on taxable income (Form 1040, line 16): the Tax Table below
 $100,000, the Rev. Proc. 2024-40 rate tables from $100,000 up.
 
 ```catala

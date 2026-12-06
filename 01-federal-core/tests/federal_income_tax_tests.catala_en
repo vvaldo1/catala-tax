@@ -1,8 +1,10 @@
-# End-to-end tests — federal income tax from AGI, tax year 2025
+# End-to-end tests — federal income tax from income and adjustments, tax year 2025
 
 > Using Federal_income_tax
 
 > Using Standard_deduction
+
+> Using Agi
 
 Expected amounts were given by the project owner and must not be changed.
 If a test fails, fix the code, not the test.
@@ -15,7 +17,13 @@ declaration scope TestSingle50000:
 scope TestSingle50000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.Single
-  definition computation.adjusted_gross_income equals $50,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $50,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $50,000
   assertion computation.income_tax = $3,875
 
 #[test]
@@ -25,7 +33,13 @@ declaration scope TestJoint100000:
 scope TestJoint100000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.MarriedFilingJointly
-  definition computation.adjusted_gross_income equals $100,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $100,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $100,000
   assertion computation.income_tax = $7,746
 
 #[test]
@@ -35,7 +49,13 @@ declaration scope TestSingle10000:
 scope TestSingle10000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.Single
-  definition computation.adjusted_gross_income equals $10,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $10,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $10,000
   assertion computation.income_tax = $0
 ```
 
@@ -57,7 +77,13 @@ declaration scope TestSingleAge66Agi50000:
 scope TestSingleAge66Agi50000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.Single
-  definition computation.adjusted_gross_income equals $50,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $50,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $50,000
   definition computation.taxpayer_age_65_or_older equals true
   assertion computation.taxable_income = $26,250
   # Tax Table page 5, row: 26,250  26,300  2,915  2,676  2,915  2,813
@@ -71,7 +97,13 @@ declaration scope TestJointBothAge66Agi100000:
 scope TestJointBothAge66Agi100000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.MarriedFilingJointly
-  definition computation.adjusted_gross_income equals $100,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $100,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $100,000
   definition computation.taxpayer_age_65_or_older equals true
   definition computation.spouse_age_65_or_older equals true
   assertion computation.taxable_income = $53,300
@@ -86,7 +118,13 @@ declaration scope TestSingleAge66Agi85000:
 scope TestSingleAge66Agi85000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.Single
-  definition computation.adjusted_gross_income equals $85,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $85,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $85,000
   definition computation.taxpayer_age_65_or_older equals true
   assertion computation.taxable_income = $61,850
   # Tax Table page 9, row: 61,850  61,900  8,527  6,948  8,527  7,085
@@ -100,7 +138,13 @@ declaration scope TestSingleAge40BlindAgi50000:
 scope TestSingleAge40BlindAgi50000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.Single
-  definition computation.adjusted_gross_income equals $50,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $50,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $50,000
   definition computation.taxpayer_blind equals true
   assertion computation.taxable_income = $32,250
   # Tax Table page 6, row: 32,250  32,300  3,635  3,396  3,635  3,533
@@ -114,7 +158,13 @@ declaration scope TestSeparateAge66Agi50000:
 scope TestSeparateAge66Agi50000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.MarriedFilingSeparately
-  definition computation.adjusted_gross_income equals $50,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $50,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $50,000
   definition computation.taxpayer_age_65_or_older equals true
   assertion computation.taxable_income = $32,650
   # Tax Table page 6, row: 32,650  32,700  3,683  3,444  3,683  3,581
@@ -128,11 +178,102 @@ declaration scope TestSingleAge66Agi175000:
 scope TestSingleAge66Agi175000:
   definition computation.filing_status
     equals Standard_deduction.FilingStatus.Single
-  definition computation.adjusted_gross_income equals $175,000
+  # Formerly AGI given directly; now the same amount as wages, with no
+  # other income and no adjustments, so AGI is unchanged.
+  definition computation.wages equals $175,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  assertion computation.adjusted_gross_income = $175,000
   definition computation.taxpayer_age_65_or_older equals true
   assertion computation.taxable_income = $157,250
   # Over $100,000: Rev. Proc. 2024-40 Table 3, "Over $103,350 but not over
   # $197,300: $17,651 plus 24% of the excess over $103,350".
   # $17,651 + 24% x ($157,250 - $103,350) = $17,651 + $12,936 = $30,587
   assertion computation.income_tax = $30,587
+```
+
+## From income and adjustments to tax owed
+
+Expected amounts were worked out by hand before the tests were written:
+total income (Form 1040 line 9), adjustments (`agi.catala_en` sources),
+AGI (line 11a), taxable income (§ 63(b)), then the tax from the 2025 Tax
+Table (`sources/2025/p1040-2025.pdf`; columns: At least | But less than |
+Single | Married filing jointly | Married filing separately | Head of
+household).
+
+```catala
+#[test]
+declaration scope TestSingleEducatorStudentLoanPhaseOut:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSingleEducatorStudentLoanPhaseOut:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.wages equals $89,000
+  definition computation.taxable_interest equals $1,500
+  definition computation.ordinary_dividends equals $500
+  definition computation.other_income equals $0
+  definition computation.taxpayer_educator_expenses equals $300
+  definition computation.student_loan_interest_paid equals $2,000
+  # Total income: 89,000 + 1,500 + 500 + 0 = 91,000
+  # Educator: min(300, 300) = 300
+  # Student loan: MAGI 91,000 - 300 = 90,700; excess over 85,000 = 5,700;
+  #   5,700 / 15,000 = 0.380; 2,000 x 0.380 = 760; 2,000 - 760 = 1,240
+  # AGI: 91,000 - 300 - 1,240 = 89,460
+  # Taxable income: 89,460 - 15,750 = 73,710
+  assertion computation.adjusted_gross_income = $89,460
+  assertion computation.taxable_income = $73,710
+  # Tax Table page 10, row: 73,700  73,750  11,134  8,370  11,134  9,395
+  # -> Single: $11,134
+  assertion computation.income_tax = $11,134
+
+#[test]
+declaration scope TestJointHsaFamilyStudentLoan:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestJointHsaFamilyStudentLoan:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.wages equals $110,000
+  definition computation.taxable_interest equals $1,500
+  definition computation.ordinary_dividends equals $2,500
+  definition computation.other_income equals $0
+  definition computation.hsa_coverage equals Agi.HsaCoverage.Family
+  definition computation.hsa_own_contributions equals $6,000
+  definition computation.hsa_employer_contributions equals $1,500
+  definition computation.student_loan_interest_paid equals $2,500
+  # Total income: 110,000 + 1,500 + 2,500 + 0 = 114,000
+  # HSA: limit 8,550 - 1,500 = 7,050; min(6,000, 7,050) = 6,000
+  # Student loan: MAGI 114,000 - 6,000 = 108,000 <= 170,000 -> 2,500
+  # AGI: 114,000 - 6,000 - 2,500 = 105,500
+  # Taxable income: 105,500 - 31,500 = 74,000
+  assertion computation.adjusted_gross_income = $105,500
+  assertion computation.taxable_income = $74,000
+  # Tax Table page 10, row: 74,000  74,050  11,200  8,406  11,200  9,461
+  # -> Married filing jointly: $8,406
+  assertion computation.income_tax = $8,406
+
+#[test]
+declaration scope TestSingleAge67PensionSeniorDeduction:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSingleAge67PensionSeniorDeduction:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.wages equals $20,000
+  definition computation.taxable_interest equals $3,000
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $60,000
+  definition computation.taxpayer_age_65_or_older equals true
+  # Total income: 20,000 + 3,000 + 0 + 60,000 = 83,000; no adjustments
+  # AGI: 83,000
+  # Standard deduction: 15,750 + 2,000 = 17,750
+  # Senior deduction: 6,000 - 6% x (83,000 - 75,000) = 6,000 - 480 = 5,520
+  # Taxable income: 83,000 - 17,750 - 5,520 = 59,730
+  assertion computation.adjusted_gross_income = $83,000
+  assertion computation.taxable_income = $59,730
+  # Tax Table page 9, row: 59,700  59,750  8,054  6,690  8,054  6,827
+  # -> Single: $8,054
+  assertion computation.income_tax = $8,054
 ```
