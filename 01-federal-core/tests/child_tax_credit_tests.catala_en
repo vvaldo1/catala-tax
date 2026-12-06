@@ -138,7 +138,7 @@ scope TestHeadOfHouseholdLimitedByTax:
   # Line 8: 2 x 2,200 = 4,400; line 10: 0; line 12: 4,400
   # Line 13: 1,850 (tax); line 14: min(4,400, 1,850) = 1,850
   # (the rest, 2,550, is not allowed here; it may count toward the
-  #  refundable additional child tax credit, which is not covered yet)
+  #  refundable additional child tax credit, Part II-A, tested below)
   assertion computation.credit_after_phase_out = $4,400
   assertion computation.nonrefundable_credit = $1,850
 
@@ -177,4 +177,216 @@ scope TestJointTaxpayerSsnNotMet:
   # Line 10: 0; line 12: 1,500; line 14: min(1,500, 6,000) = 1,500
   assertion computation.credit_before_phase_out = $1,500
   assertion computation.nonrefundable_credit = $1,500
+```
+
+## Additional child tax credit (refundable), Schedule 8812 Part II-A
+
+Every expected answer below was worked out by hand, before the code was
+written, from Schedule 8812 (2025) Part II-A and 26 U.S.C. § 24(d), (h)(5),
+(h)(6) as amended by Public Law 119-21, with $1,700 from Rev. Proc. 2024-40
+§ 2.05 (`sources/2025/rp-24-40-sec-2.05.txt`):
+
+- line 16a = line 12 − line 14
+- line 16b = line 4 × $1,700
+- line 17 = smaller of line 16a and line 16b
+- line 18a = earned income; line 19 = line 18a − $2,500 (blank, i.e. 0, if
+  line 18a is not more than $2,500); line 20 = line 19 × 15%
+- line 27 = smaller of line 17 and line 20 (Part II-B not modeled; see the
+  three-children test)
+
+Cents are kept exactly; nothing in § 24(d) or on lines 16a–20 rounds.
+
+```catala
+#[test]
+declaration scope TestActcLimitedByEarnedIncome:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcLimitedByEarnedIncome:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $20,000
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.earned_income equals $20,000
+  # Part I: line 8: 2 x 2,200 = 4,400; line 10: 0; line 12: 4,400
+  #         line 13: 0; line 14: min(4,400, 0) = 0
+  # Line 16a: 4,400 - 0 = 4,400; line 16b: 2 x 1,700 = 3,400
+  # Line 17: min(4,400, 3,400) = 3,400
+  # Line 19: 20,000 - 2,500 = 17,500; line 20: 17,500 x 15% = 2,625
+  # Line 16b is 3,400, less than 5,100 -> line 27 = min(3,400, 2,625) = 2,625
+  assertion computation.nonrefundable_credit = $0
+  assertion computation.refundable_maximum = $3,400
+  assertion computation.earned_income_amount = $2,625
+  assertion computation.additional_child_tax_credit = $2,625
+
+#[test]
+declaration scope TestActcLimitedByPerChildCap:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcLimitedByPerChildCap:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $30,000
+  definition computation.tax_liability equals $200
+  definition computation.number_of_qualifying_children equals 1
+  definition computation.earned_income equals $30,000
+  # Part I: line 8: 2,200; line 10: 0; line 12: 2,200
+  #         line 13: 200; line 14: min(2,200, 200) = 200
+  # Line 16a: 2,200 - 200 = 2,000; line 16b: 1 x 1,700 = 1,700
+  # Line 17: min(2,000, 1,700) = 1,700
+  # Line 19: 30,000 - 2,500 = 27,500; line 20: 27,500 x 15% = 4,125
+  # Line 27: min(1,700, 4,125) = 1,700 (the per-child cap)
+  assertion computation.nonrefundable_credit = $200
+  assertion computation.refundable_maximum = $1,700
+  assertion computation.earned_income_amount = $4,125
+  assertion computation.additional_child_tax_credit = $1,700
+
+#[test]
+declaration scope TestActcNoEarnedIncome:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcNoEarnedIncome:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $10,000
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.earned_income equals $0
+  # Part I: line 12: 4,400; line 14: 0
+  # Line 16a: 4,400; line 16b: 3,400; line 17: 3,400
+  # Line 18a: 0, not more than 2,500 -> line 19 blank; line 20: 0
+  # Line 27: min(3,400, 0) = 0
+  assertion computation.refundable_maximum = $3,400
+  assertion computation.earned_income_amount = $0
+  assertion computation.additional_child_tax_credit = $0
+
+#[test]
+declaration scope TestActcLimitedByUnusedCredit:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcLimitedByUnusedCredit:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $60,000
+  definition computation.tax_liability equals $3,000
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.earned_income equals $60,000
+  # Part I: line 12: 4,400; line 13: 3,000; line 14: 3,000
+  # Line 16a: 4,400 - 3,000 = 1,400; line 16b: 3,400
+  # Line 17: min(1,400, 3,400) = 1,400
+  # Line 19: 57,500; line 20: 57,500 x 15% = 8,625
+  # Line 27: min(1,400, 8,625) = 1,400 (only the unused part is refundable)
+  assertion computation.nonrefundable_credit = $3,000
+  assertion computation.additional_child_tax_credit = $1,400
+
+#[test]
+declaration scope TestActcEarnedIncomeAtThreshold:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcEarnedIncomeAtThreshold:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $2,500
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 1
+  definition computation.earned_income equals $2,500
+  # Line 17: min(2,200 - 0, 1,700) = 1,700
+  # Line 18a: 2,500 is not more than 2,500 -> line 19 blank; line 20: 0
+  # Line 27: 0
+  assertion computation.earned_income_amount = $0
+  assertion computation.additional_child_tax_credit = $0
+
+#[test]
+declaration scope TestActcEarnedIncomeOneDollarOver:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcEarnedIncomeOneDollarOver:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $2,501
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 1
+  definition computation.earned_income equals $2,501
+  # Line 17: 1,700
+  # Line 19: 2,501 - 2,500 = 1; line 20: 1 x 15% = 0.15 (cents kept)
+  # Line 27: min(1,700, 0.15) = 0.15
+  assertion computation.earned_income_amount = $0.15
+  assertion computation.additional_child_tax_credit = $0.15
+
+#[test]
+declaration scope TestActcTaxpayerSsnNotMet:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcTaxpayerSsnNotMet:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $30,000
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.earned_income equals $30,000
+  definition computation.taxpayer_ssn_requirement_met equals false
+  # § 24(h)(7): the 2 children count as other dependents (line 4: 0, line 6: 2)
+  # Part I: line 8: 2 x 500 = 1,000; line 12: 1,000; line 14: 0
+  # Line 16a: 1,000; line 16b: 0 x 1,700 = 0 -> "If zero, stop here"
+  # Line 27: 0 (the $500 credit for other dependents is never refundable)
+  assertion computation.refundable_maximum = $0
+  assertion computation.additional_child_tax_credit = $0
+
+#[test]
+declaration scope TestActcThreeChildrenPartIIBSkipped:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcThreeChildrenPartIIBSkipped:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $80,000
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 3
+  definition computation.earned_income equals $80,000
+  # Part I: line 8: 3 x 2,200 = 6,600; line 12: 6,600; line 14: 0
+  # Line 16a: 6,600; line 16b: 3 x 1,700 = 5,100; line 17: 5,100
+  # Line 19: 77,500; line 20: 77,500 x 15% = 11,625
+  # "On line 16b, is the amount $5,100 or more?" Yes. "If line 20 is equal to
+  # or more than line 17, skip Part II-B and enter the amount from line 17 on
+  # line 27." 11,625 >= 5,100 -> line 27: 5,100 (exact without Part II-B)
+  assertion computation.refundable_maximum = $5,100
+  assertion computation.additional_child_tax_credit = $5,100
+
+#[test]
+declaration scope TestActcFormNotStatuteOtherDependentsInPhaseOut:
+  output computation scope Child_tax_credit.ChildTaxCredit
+
+scope TestActcFormNotStatuteOtherDependentsInPhaseOut:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.taxable_year equals 2025
+  definition computation.modified_adjusted_gross_income equals $240,000
+  definition computation.tax_liability equals $0
+  definition computation.number_of_qualifying_children equals 1
+  definition computation.number_of_other_dependents equals 4
+  definition computation.earned_income equals $240,000
+  # The one case where Schedule 8812 and a literal reading of the statute
+  # differ. This project follows the form (decision recorded in
+  # child_tax_credit.catala_en). The tax of $0 is an input chosen to isolate
+  # the case, not a realistic tax on this income.
+  # Part I: line 8: 2,200 + 4 x 500 = 4,200
+  #         line 10: 240,000 - 200,000 = 40,000; line 11: 40,000 x 5% = 2,000
+  #         line 12: 4,200 - 2,000 = 2,200; line 13: 0; line 14: 0
+  # Line 16a: 2,200; line 16b: 1 x 1,700 = 1,700; line 17: 1,700
+  # Line 19: 237,500; line 20: 237,500 x 15% = 35,625
+  # Line 27 (form): min(1,700, 35,625) = 1,700
+  # Literal statute: § 24(h)(5) applies (d)(1)(A) "without regard to
+  # paragraph (4)" (the $500 dependents), so (A) would be 2,200 - 2,000 =
+  # 200, and the credit would be 200. The form instead lets the $500
+  # dependents' credit absorb the phase-out first and caps only per child.
+  assertion computation.credit_after_phase_out = $2,200
+  assertion computation.additional_child_tax_credit = $1,700
 ```

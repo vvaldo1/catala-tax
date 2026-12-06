@@ -16,18 +16,22 @@ This file connects the pieces built so far. It takes a filing status, the
 income items and the adjustments for 2025, computes adjusted gross income
 (`agi.catala_en`), then taxable income (`taxable_income.catala_en`), and
 then the income tax on it (`tax_brackets.catala_en`: the IRS Tax Table below
-$100,000, the rate tables from $100,000 up), and finally the tax after the
-nonrefundable child tax credit and credit for other dependents
-(`child_tax_credit.catala_en`). No new law is encoded here; each step cites
-its own sources in its own file.
+$100,000, the rate tables from $100,000 up), then the tax after the
+nonrefundable child tax credit and credit for other dependents, and the
+refundable additional child tax credit (`child_tax_credit.catala_en`), and
+finally total payments and the refund or amount owed (Form 1040 lines 24
+and 33–37). No new law is encoded here; each step cites its own sources in
+its own file, and the Form 1040 lines are quoted below.
 
 Same limits as those files: income is wages, taxable interest, ordinary
 dividends and one "other income" number; the only adjustments are educator
 expenses, the HSA deduction and student loan interest; non-itemizers only;
 the standard deduction (basic plus aged/blind amounts) and the deduction for
 seniors are the only deductions from AGI; no capital gains rates; the only
-credit is the nonrefundable child tax credit and credit for other dependents;
-no other taxes (Schedule 2) or other credits (Schedule 3).
+credits are the child tax credit and credit for other dependents
+(nonrefundable) and the additional child tax credit (refundable, Schedule
+8812 Part II-A only); no other taxes (Schedule 2) or other credits (Schedule
+3); the only payments are income tax withheld and estimated tax payments.
 
 Dependents are not covered end to end: the standard deduction of someone who
 can be claimed as a dependent is limited by § 63(c)(5), which is not
@@ -55,6 +59,8 @@ declaration scope FederalIncomeTax:
   context number_of_qualifying_children content integer
   context number_of_other_dependents content integer
   context taxpayer_ssn_requirement_met content boolean
+  context federal_income_tax_withheld content money
+  context estimated_tax_payments content money
   internal taxable_year content integer
   agi_step scope Agi.AdjustedGrossIncome
   taxable_income_step scope Taxable_income.TaxableIncome
@@ -65,6 +71,11 @@ declaration scope FederalIncomeTax:
   output income_tax content money
   output child_tax_credit content money
   output tax_after_credits content money
+  output additional_child_tax_credit content money
+  output total_tax content money
+  output total_payments content money
+  output overpayment content money
+  output amount_owed content money
 ```
 
 The components only implement the 2025 amounts.
@@ -77,7 +88,8 @@ scope FederalIncomeTax:
 The adjustments default to zero and the HSA coverage to none. The boxes for
 age and blindness default to "not checked", as on Form 1040. The numbers of
 qualifying children and other dependents default to zero, and the
-taxpayer's SSN requirement for the child tax credit to met.
+taxpayer's SSN requirement for the child tax credit to met. Income tax
+withheld and estimated tax payments default to zero.
 
 ```catala
 scope FederalIncomeTax:
@@ -95,6 +107,8 @@ scope FederalIncomeTax:
   definition number_of_qualifying_children equals 0
   definition number_of_other_dependents equals 0
   definition taxpayer_ssn_requirement_met equals true
+  definition federal_income_tax_withheld equals $0
+  definition estimated_tax_payments equals $0
 ```
 
 Step 1 — adjusted gross income: total income (Form 1040, line 9) minus the
@@ -189,4 +203,69 @@ scope FederalIncomeTax:
 
   definition tax_after_credits equals
     Money.positive of (income_tax - child_tax_credit)
+```
+
+Step 5 — additional child tax credit, total tax, payments, refund or amount
+owed.
+
+Schedule 8812 line 18a is earned income. The instructions' Earned Income
+Chart sends filers who are not taking the earned income credit (not modeled
+here) to the Earned Income Worksheet, whose first line is "1a. Enter the
+amount from line 1z of Form 1040". The input `wages` is line 1z, and the
+worksheet's other lines (nontaxable combat pay, self-employment, Medicaid
+waiver payments, Schedule 1 line 15) are not modeled, so earned income is
+the wages.
+
+```catala
+scope FederalIncomeTax:
+  definition credit_step.earned_income equals wages
+
+  definition additional_child_tax_credit
+    equals credit_step.additional_child_tax_credit
+```
+
+Form 1040 (2025), `sources/2025/f1040-2025.pdf`:
+Line 23: Other taxes, including self-employment tax, from Schedule 2, line 21.
+Line 24: Add lines 22 and 23. This is your total tax.
+
+Line 23 is not modeled, so line 24 is line 22.
+
+```catala
+scope FederalIncomeTax:
+  definition total_tax equals tax_after_credits
+```
+
+Line 25d: [Federal income tax withheld:] Add lines 25a through 25c.
+Line 26: 2025 estimated tax payments and amount applied from 2024 return.
+Line 28: Additional child tax credit (ACTC) from Schedule 8812.
+Line 32: Add lines 27a, 28, 29, 30, and 31. These are your total other
+payments and refundable credits.
+Line 33: Add lines 25d, 26, and 32. These are your total payments.
+
+The input `federal_income_tax_withheld` is line 25d and
+`estimated_tax_payments` is line 26. Lines 27a (earned income credit), 29,
+30 and 31 are not modeled, so line 32 is line 28.
+
+```catala
+scope FederalIncomeTax:
+  assertion federal_income_tax_withheld >= $0
+  assertion estimated_tax_payments >= $0
+
+  definition total_payments equals
+    federal_income_tax_withheld + estimated_tax_payments
+    + additional_child_tax_credit
+```
+
+Line 34: If line 33 is more than line 24, subtract line 24 from line 33.
+This is the amount you overpaid.
+Line 37: Subtract line 33 from line 24. This is the amount you owe.
+
+Line 37 is only filled in when line 33 is less than line 24; otherwise it is
+zero. Line 38 (estimated tax penalty) is not modeled.
+
+```catala
+scope FederalIncomeTax:
+  definition overpayment equals Money.positive of (total_payments - total_tax)
+
+  definition amount_owed equals Money.positive of (total_tax - total_payments)
 ```

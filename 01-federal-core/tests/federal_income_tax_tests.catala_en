@@ -357,3 +357,125 @@ scope TestHeadOfHouseholdCreditLimitedByTax:
   # Line 22: 1,638 - 1,638 = 0
   assertion computation.tax_after_credits = $0
 ```
+
+## With the additional child tax credit, payments, refund or amount owed
+
+Expected amounts were worked out by hand before the code was written: tax
+from the 2025 Tax Table, Schedule 8812 Parts I and II-A (earned income on
+line 18a = wages, Form 1040 line 1z, the first line of the instructions'
+Earned Income Worksheet), then Form 1040 page 2:
+
+- line 24 (total tax) = line 22 (line 23, Schedule 2, is not modeled)
+- line 33 (total payments) = line 25d (withholding) + line 26 (estimated
+  payments) + line 28 (additional child tax credit)
+- line 34 (overpaid) = line 33 − line 24 if line 33 is more than line 24
+- line 37 (amount owed) = line 24 − line 33 (0 here when line 33 is not
+  less than line 24)
+
+```catala
+#[test]
+declaration scope TestHeadOfHouseholdLowWagesActcFromWages:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestHeadOfHouseholdLowWagesActcFromWages:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.wages equals $10,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.number_of_qualifying_children equals 1
+  # AGI: 10,000; taxable income: 10,000 - 23,625 <= 0 -> 0; tax: 0
+  assertion computation.taxable_income = $0
+  assertion computation.income_tax = $0
+  # Schedule 8812 Part I: line 12 = 2,200; line 13 = 0; line 14 = 0
+  assertion computation.child_tax_credit = $0
+  # Part II-A: line 16a = 2,200; line 16b = 1 x 1,700 = 1,700; line 17 = 1,700
+  # Line 18a = wages = 10,000; line 19 = 7,500; line 20 = 7,500 x 15% = 1,125
+  # Line 27 = min(1,700, 1,125) = 1,125 (would be 0 if wages were not
+  # passed in as earned income)
+  assertion computation.additional_child_tax_credit = $1,125
+  # Line 24: 0; line 33: 0 + 0 + 1,125 = 1,125; line 34: 1,125; line 37: 0
+  assertion computation.total_tax = $0
+  assertion computation.total_payments = $1,125
+  assertion computation.overpayment = $1,125
+  assertion computation.amount_owed = $0
+
+#[test]
+declaration scope TestHeadOfHouseholdActcAndWithholdingRefund:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestHeadOfHouseholdActcAndWithholdingRefund:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.HeadOfHousehold
+  definition computation.wages equals $40,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.federal_income_tax_withheld equals $500
+  # Same as TestHeadOfHouseholdCreditLimitedByTax: tax 1,638 (Tax Table
+  # page 4, row 16,350 16,400, head of household), line 14 = 1,638,
+  # line 22 = 0
+  assertion computation.income_tax = $1,638
+  assertion computation.child_tax_credit = $1,638
+  assertion computation.tax_after_credits = $0
+  # Part II-A: line 16a = 4,400 - 1,638 = 2,762; line 16b = 2 x 1,700 = 3,400
+  # Line 17 = 2,762; line 19 = 40,000 - 2,500 = 37,500
+  # Line 20 = 37,500 x 15% = 5,625; line 27 = min(2,762, 5,625) = 2,762
+  assertion computation.additional_child_tax_credit = $2,762
+  # Line 24: 0; line 33: 500 + 0 + 2,762 = 3,262; line 34: 3,262; line 37: 0
+  assertion computation.total_tax = $0
+  assertion computation.total_payments = $3,262
+  assertion computation.overpayment = $3,262
+  assertion computation.amount_owed = $0
+
+#[test]
+declaration scope TestJointTwoChildrenAmountOwed:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestJointTwoChildrenAmountOwed:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.MarriedFilingJointly
+  definition computation.wages equals $95,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.number_of_qualifying_children equals 2
+  definition computation.federal_income_tax_withheld equals $2,000
+  # Same as TestJointTwoChildrenCreditFits: tax 7,146 (Tax Table page 9,
+  # row 63,500 63,550, married filing jointly), line 14 = 4,400,
+  # line 22 = 2,746
+  assertion computation.tax_after_credits = $2,746
+  # Part II-A: line 16a = 4,400 - 4,400 = 0 -> "If zero, stop here"
+  assertion computation.additional_child_tax_credit = $0
+  # Line 24: 2,746; line 33: 2,000 + 0 + 0 = 2,000
+  # Line 34: 0 (line 33 not more than line 24); line 37: 2,746 - 2,000 = 746
+  assertion computation.total_tax = $2,746
+  assertion computation.total_payments = $2,000
+  assertion computation.overpayment = $0
+  assertion computation.amount_owed = $746
+
+#[test]
+declaration scope TestSingleNoChildrenWithholdingRefund:
+  output computation scope Federal_income_tax.FederalIncomeTax
+
+scope TestSingleNoChildrenWithholdingRefund:
+  definition computation.filing_status
+    equals Standard_deduction.FilingStatus.Single
+  definition computation.wages equals $50,000
+  definition computation.taxable_interest equals $0
+  definition computation.ordinary_dividends equals $0
+  definition computation.other_income equals $0
+  definition computation.federal_income_tax_withheld equals $3,000
+  definition computation.estimated_tax_payments equals $1,000
+  # Same as TestSingle50000: tax 3,875, no credits, line 22 = 3,875
+  # No qualifying children: line 16b = 0 -> additional child tax credit 0
+  assertion computation.additional_child_tax_credit = $0
+  # Line 24: 3,875; line 33: 3,000 + 1,000 + 0 = 4,000
+  # Line 34: 4,000 - 3,875 = 125; line 37: 0
+  assertion computation.total_tax = $3,875
+  assertion computation.total_payments = $4,000
+  assertion computation.overpayment = $125
+  assertion computation.amount_owed = $0
+```

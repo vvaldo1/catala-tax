@@ -1,0 +1,298 @@
+Section: 26 U.S.C. § 32
+Source: https://uscode.house.gov/us/usc/t26/s32/
+Retrieved: 2026-12-06
+========================================================================
+
+§32. Earned income
+(a) Allowance of credit
+    (1) In general
+    In the case of an eligible individual, there shall be allowed as a credit against the tax imposed by this subtitle for the taxable year an amount equal to the credit percentage of so much of the taxpayer’s earned income for the taxable year as does not exceed the earned income amount.
+    (2) Limitation
+    The amount of the credit allowable to a taxpayer under paragraph (1) for any taxable year shall not exceed the excess (if any) of⁠—
+        (A) the credit percentage of the earned income amount, over
+        (B) the phaseout percentage of so much of the adjusted gross income (or, if greater, the earned income) of the taxpayer for the taxable year as exceeds the phaseout amount.
+(b) Percentages and amounts
+For purposes of subsection (a)⁠—
+    (1) Percentages
+    The credit percentage and the phaseout percentage shall be determined as follows:
+    (2) Amounts
+        (A) In general
+        Subject to subparagraph (B), the earned income amount and the phaseout amount shall be determined as follows:
+        (B) Joint returns
+        In the case of a joint return filed by an eligible individual and such individual’s spouse, the phaseout amount determined under subparagraph (A) shall be increased by $5,000.
+(c) Definitions and special rules
+For purposes of this section⁠—
+    (1) Eligible individual
+        (A) In general
+        The term “eligible individual” means⁠—
+            (i) any individual who has a qualifying child for the taxable year, or
+            (ii) any other individual who does not have a qualifying child for the taxable year, if⁠—
+                (I) such individual’s principal place of abode is in the United States for more than one-half of such taxable year,
+                (II) such individual (or, if the individual is married, either the individual or the individual’s spouse) has attained age 25 but not attained age 65 before the close of the taxable year, and
+                (III) such individual is not a dependent for whom a deduction is allowable under section 151 to another taxpayer for any taxable year beginning in the same calendar year as such taxable year.
+        (B) Qualifying child ineligible
+        If an individual is the qualifying child of a taxpayer for any taxable year of such taxpayer beginning in a calendar year, such individual shall not be treated as an eligible individual for any taxable year of such individual beginning in such calendar year.
+        (C) Exception for individual claiming benefits under section 911
+        The term “eligible individual” does not include any individual who claims the benefits of section 911 (relating to citizens or residents living abroad) for the taxable year.
+        (D) Limitation on eligibility of nonresident aliens
+        The term “eligible individual” shall not include any individual who is a nonresident alien individual for any portion of the taxable year unless such individual is treated for such taxable year as a resident of the United States for purposes of this chapter by reason of an election under subsection (g) or (h) of section 6013.
+        (E) Identification number requirement
+        No credit shall be allowed under this section to an eligible individual who does not include on the return of tax for the taxable year⁠—
+            (i) such individual’s taxpayer identification number, and
+            (ii) if the individual is married, the taxpayer identification number of such individual’s spouse.
+    (2) Earned income
+        (A) The term “earned income” means⁠—
+            (i) wages, salaries, tips, and other employee compensation, but only if such amounts are includible in gross income for the taxable year, plus
+            (ii) the amount of the taxpayer’s net earnings from self-employment for the taxable year (within the meaning of section 1402(a)), but such net earnings shall be determined with regard to the deduction allowed to the taxpayer by section 164(f).
+        (B) For purposes of subparagraph (A)⁠—
+            (i) the earned income of an individual shall be computed without regard to any community property laws,
+            (ii) no amount received as a pension or annuity shall be taken into account,
+            (iii) no amount to which section 871(a) applies (relating to income of nonresident alien individuals not connected with United States business) shall be taken into account,
+            (iv) no amount received for services provided by an individual while the individual is an inmate at a penal institution shall be taken into account,
+            (v) no amount described in subparagraph (A) received for service performed in work activities as defined in paragraph (4) or (7) of section 407(d) of the Social Security Act to which the taxpayer is assigned under any State program under part A of title IV of such Act shall be taken into account, but only to the extent such amount is subsidized under such State program, and
+            (vi) a taxpayer may elect to treat amounts excluded from gross income by reason of section 112 as earned income.
+    (3) Qualifying child
+        (A) In general
+        The term “qualifying child” means a qualifying child of the taxpayer (as defined in section 152(c), determined without regard to paragraph (1)(D) thereof and section 152(e)).
+        (B) Married individual
+        The term “qualifying child” shall not include an individual who is married as of the close of the taxpayer’s taxable year unless the taxpayer is entitled to a deduction under section 151 for such taxable year with respect to such individual (or would be so entitled but for section 152(e)).
+        (C) Place of abode
+        For purposes of subparagraph (A), the requirements of section 152(c)(1)(B) shall be met only if the principal place of abode is in the United States.
+        (D) Identification requirements
+            (i) In general
+            A qualifying child shall not be taken into account under subsection (b) unless the taxpayer includes the name, age, and TIN of the qualifying child on the return of tax for the taxable year.
+            (ii) Other methods
+            The Secretary may prescribe other methods for providing the information described in clause (i).
+    (4) Treatment of military personnel stationed outside the United States
+    For purposes of paragraphs (1)(A)(ii)(I) and (3)(C), the principal place of abode of a member of the Armed Forces of the United States shall be treated as in the United States during any period during which such member is stationed outside the United States while serving on extended active duty with the Armed Forces of the United States. For purposes of the preceding sentence, the term “extended active duty” means any period of active duty pursuant to a call or order to such duty for a period in excess of 90 days or for an indefinite period.
+(d) Married individuals
+    (1) In general
+    In the case of an individual who is married, this section shall apply only if a joint return is filed for the taxable year under section 6013.
+    (2) Determination of marital status
+    For purposes of this section⁠—
+        (A) In general
+        Except as provided in subparagraph (B), marital status shall be determined under section 7703(a).
+        (B) Special rule for separated spouse
+        An individual shall not be treated as married if such individual⁠—
+            (i) is married (as determined under section 7703(a)) and does not file a joint return for the taxable year,
+            (ii) resides with a qualifying child of the individual for more than one-half of such taxable year, and
+            (iii) (I) during the last 6 months of such taxable year, does not have the same principal place of abode as the individual’s spouse, or
+            (II) has a decree, instrument, or agreement (other than a decree of divorce) described in section 121(d)(3)(C) with respect to the individual’s spouse and is not a member of the same household with the individual’s spouse by the end of the taxable year.
+(e) Taxable year must be full taxable year
+Except in the case of a taxable year closed by reason of the death of the taxpayer, no credit shall be allowable under this section in the case of a taxable year covering a period of less than 12 months.
+(f) Amount of credit to be determined under tables
+    (1) In general
+    The amount of the credit allowed by this section shall be determined under tables prescribed by the Secretary.
+    (2) Requirements for tables
+    The tables prescribed under paragraph (1) shall reflect the provisions of subsections (a) and (b) and shall have income brackets of not greater than $50 each⁠—
+        (A) for earned income between $0 and the amount of earned income at which the credit is phased out under subsection (b), and
+        (B) for adjusted gross income between the dollar amount at which the phaseout begins under subsection (b) and the amount of adjusted gross income at which the credit is phased out under subsection (b).
+[(g) Repealed. Pub. L. 111-226, title II, § 219(a)(2), Aug. 10, 2010, 124 Stat. 2403]
+[(h) Repealed. Pub. L. 107-16, title III, § 303(c), June 7, 2001, 115 Stat. 55]
+(i) Denial of credit for individuals having excessive investment income
+    (1) In general
+    No credit shall be allowed under subsection (a) for the taxable year if the aggregate amount of disqualified income of the taxpayer for the taxable year exceeds $10,000.
+    (2) Disqualified income
+    For purposes of paragraph (1), the term “disqualified income” means⁠—
+        (A) interest or dividends to the extent includible in gross income for the taxable year,
+        (B) interest received or accrued during the taxable year which is exempt from tax imposed by this chapter,
+        (C) the excess (if any) of⁠—
+            (i) gross income from rents or royalties not derived in the ordinary course of a trade or business, over
+            (ii) the sum of⁠—
+                (I) the deductions (other than interest) which are clearly and directly allocable to such gross income, plus
+                (II) interest deductions properly allocable to such gross income,
+        (D) the capital gain net income (as defined in section 1222) of the taxpayer for such taxable year, and
+        (E) the excess (if any) of⁠—
+            (i) the aggregate income from all passive activities for the taxable year (determined without regard to any amount included in earned income under subsection (c)(2) or described in a preceding subparagraph), over
+            (ii) the aggregate losses from all passive activities for the taxable year (as so determined).
+    For purposes of subparagraph (E), the term “passive activity” has the meaning given such term by section 469.
+(j) Inflation adjustments
+    (1) In general
+    In the case of any taxable year beginning after 2015 (2021 in the case of the dollar amount in subsection (i)(1)), each of the dollar amounts in subsections (b)(2) and (i)(1) shall be increased by an amount equal to⁠—
+        (A) such dollar amount, multiplied by
+        (B) the cost-of-living adjustment determined under section 1(f)(3) for the calendar year in which the taxable year begins, determined by substituting in subparagraph (A)(ii) thereof⁠—
+            (i) in the case of amounts in subsection (b)(2)(A), “calendar year 1995” for “calendar year 2016”,
+            (ii) in the case of the $5,000 amount in subsection (b)(2)(B), “calendar year 2008” for “calendar year 2016”, and
+            (iii) in the case of the $10,000 amount in subsection (i)(1), “calendar year 2020” for “calendar year 2016”.
+    (2) Rounding
+        (A) In general
+        If any dollar amount in subsection (b)(2)(A) (after being increased under subparagraph (B) thereof), after being increased under paragraph (1), is not a multiple of $10, such dollar amount shall be rounded to the nearest multiple of $10.
+        (B) Disqualified income threshold amount
+        If the dollar amount in subsection (i)(1), after being increased under paragraph (1), is not a multiple of $50, such amount shall be rounded to the next lowest multiple of $50.
+(k) Restrictions on taxpayers who improperly claimed credit in prior year
+    (1) Taxpayers making prior fraudulent or reckless claims
+        (A) In general
+        No credit shall be allowed under this section for any taxable year in the disallowance period.
+        (B) Disallowance period
+        For purposes of paragraph (1), the disallowance period is⁠—
+            (i) the period of 10 taxable years after the most recent taxable year for which there was a final determination that the taxpayer’s claim of credit under this section was due to fraud, and
+            (ii) the period of 2 taxable years after the most recent taxable year for which there was a final determination that the taxpayer’s claim of credit under this section was due to reckless or intentional disregard of rules and regulations (but not due to fraud).
+    (2) Taxpayers making improper prior claims
+    In the case of a taxpayer who is denied credit under this section for any taxable year as a result of the deficiency procedures under subchapter B of chapter 63, no credit shall be allowed under this section for any subsequent taxable year unless the taxpayer provides such information as the Secretary may require to demonstrate eligibility for such credit.
+(l) Coordination with certain means-tested programs
+For purposes of⁠—
+    (1) the United States Housing Act of 1937,
+    (2) title V of the Housing Act of 1949,
+    (3) section 101 of the Housing and Urban Development Act of 1965,
+    (4) sections 221(d)(3), 235, and 236 of the National Housing Act, and
+    (5) the Food and Nutrition Act of 2008,
+any refund made to an individual (or the spouse of an individual) by reason of this section shall not be treated as income (and shall not be taken into account in determining resources for the month of its receipt and the following month).
+(m) Identification numbers
+Solely for purposes of subsections (c)(1)(E) and (c)(3)(D), a taxpayer identification number means a social security number issued to an individual by the Social Security Administration (other than a social security number issued pursuant to clause (II) (or that portion of clause (III) that relates to clause (II)) of section 205(c)(2)(B)(i) of the Social Security Act) on or before the due date for filing the return for the taxable year.
+(n) Special rules for individuals without qualifying children
+In the case of any taxable year beginning after December 31, 2020, and before January 1, 2022—
+    (1) Decrease in minimum age for credit
+        (A) In general
+        Subsection (c)(1)(A)(ii)(II) shall be applied by substituting “the applicable minimum age” for “age 25”.
+        (B) Applicable minimum age
+        For purposes of this paragraph, the term “applicable minimum age” means⁠—
+            (i) except as otherwise provided in this subparagraph, age 19,
+            (ii) in the case of a specified student (other than a qualified former foster youth or a qualified homeless youth), age 24, and
+            (iii) in the case of a qualified former foster youth or a qualified homeless youth, age 18.
+        (C) Specified student
+        For purposes of this paragraph, the term “specified student” means, with respect to any taxable year, an individual who is an eligible student (as defined in section 25A(b)(3)) during at least 5 calendar months during the taxable year.
+        (D) Qualified former foster youth
+        For purposes of this paragraph, the term “qualified former foster youth” means an individual who⁠—
+            (i) on or after the date that such individual attained age 14, was in foster care provided under the supervision or administration of an entity administering (or eligible to administer) a plan under part B or part E of title IV of the Social Security Act (without regard to whether Federal assistance was provided with respect to such child under such part E), and
+            (ii) provides (in such manner as the Secretary may provide) consent for entities which administer a plan under part B or part E of title IV of the Social Security Act to disclose to the Secretary information related to the status of such individual as a qualified former foster youth.
+        (E) Qualified homeless youth
+        For purposes of this paragraph, the term “qualified homeless youth” means, with respect to any taxable year, an individual who certifies, in a manner as provided by the Secretary, that such individual is either an unaccompanied youth who is a homeless child or youth, or is unaccompanied, at risk of homelessness, and self-supporting.
+    (2) Elimination of maximum age for credit
+    Subsection (c)(1)(A)(ii)(II) shall be applied without regard to the phrase “but not attained age 65”.
+    (3) Increase in credit and phaseout percentages
+    The table contained in subsection (b)(1) shall be applied by substituting “15.3” for “7.65” each place it appears therein.
+    (4) Increase in earned income and phaseout amounts
+        (A) In general
+        The table contained in subsection (b)(2)(A) shall be applied⁠—
+            (i) by substituting “$9,820” for “$4,220”, and
+            (ii) by substituting “$11,610” for “$5,280”.
+        (B) Coordination with inflation adjustment
+        Subsection (j) shall not apply to any dollar amount specified in this paragraph.
+    For inflation adjustment of certain items in this section, see Revenue Procedures listed in a table under section 1 of this title.
+    “(i) $1,000 in the case of taxable years beginning in 2002, 2003, and 2004,
+    “(ii) $2,000 in the case of taxable years beginning in 2005, 2006, and 2007, and
+    “(iii) $3,000 in the case of taxable years beginning after 2007.”
+    “(I) after the date of the enactment of this clause, and
+    “(II) before January 1, 2008,
+    “(I) is a brother, sister, stepbrother, or stepsister of the taxpayer (or a descendant of any such relative) or is placed with the taxpayer by an authorized placement agency,
+    “(II) the taxpayer cares for as the taxpayer’s own child, and
+    “(III) has the same principal place of abode as the taxpayer for the taxpayer’s entire taxable year.”
+        “(III) other trades or businesses
+    “(v) interest received or accrued during the taxable year which is exempt from tax imposed by this chapter, and
+    “(vi) amounts received as a pension or annuity, and any distributions or payments received from an individual retirement plan, by the taxpayer during the taxable year to the extent not included in gross income.
+    “(A) the amount determined under section 24(d)(1)(A), over
+    “(B) the amount determined under section 24(d)(1)(B).
+    “(A) such dollar amount, multiplied by
+    “(B) the cost-of-living adjustment determined under section 1(f)(3), for the calendar year in which the taxable year begins, by substituting ‘calendar year 1993’ for ‘calendar year 1992’.
+    “(I) the taxpayer includes the name and age of each qualifying child (without regard to this subparagraph) on the return of tax for the taxable year, and
+    “(II) in the case of an individual who has attained the age of 1 year before the close of the taxpayer’s taxable year, the taxpayer includes the taxpayer identification number of such individual on such return of tax for such taxable year.”
+    “(1) the basic earned income credit, and
+    “(2) the health insurance credit.”
+    “(A) such dollar amount, multiplied by
+    “(B) the cost-of-living adjustment determined under section 1(f)(3), for the calendar year in which the taxable year begins, by substituting ‘calendar year 1984’ for ‘calendar year 1989’ in subparagraph (B) thereof.”
+    “(1) the maximum credit allowable under subsection (a) to any taxpayer, over
+    “(2) 10 percent of so much of the adjusted gross income (or, if greater, the earned income) of the taxpayer for the taxable year as exceeds $9,000.
+    “(i) the $5,714 amount contained in subsection (a),
+    “(ii) the $6,500 amount contained in the last sentence of subsection (b), and
+    “(iii) the $9,000 amount contained in subsection (b)(2).”
+    “(1) $550, over
+    “(2) 122⁄9 percent of so much of the adjusted gross income (or, if greater, the earned income) of the taxpayer for the taxable year as exceeds $6,500.”
+    “(i) section 911 (relating to citizens or residents of the United States living abroad),
+    “(ii) section 931 (relating to income from sources within possessions of the United States).”
+    “(A) for earned income between $0 and $11,000, and
+    “(B) for adjusted gross income between $6,500 and $11,000.”
+“The amendment made by this section [amending this section] shall apply to taxable years beginning after December 31, 2020.”
+“The amendment made by this section [amending this section] shall apply to taxable years beginning after December 31, 2020.”
+“The amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 2020.”
+“The amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 2020.”
+“The amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 2015.”
+“The amendment made by this section [amending this section] shall apply to any return of tax, and any amendment or supplement to any return of tax, which is filed after the date of the enactment of this Act [Dec. 18, 2015].”
+“The amendments made by this section [amending this section and sections 1397B and 2801 of this title and provisions set out as a note under section 2001 of this title] shall take effect as if included in the provisions of the Tax Relief, Unemployment Insurance Reauthorization, and Job Creation Act of 2010 [Pub. L. 111-312] to which they relate.”
+“The repeals and amendments made by this section [amending this section and sections 6012, 6051, and 6302 of this title and repealing section 3507 of this title] shall apply to taxable years beginning after December 31, 2010.”
+“The amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 2008.”
+“The amendments made by this section [amending this section and section 6428 of this title] shall apply to taxable years ending after December 31, 2007.”
+“The amendment made by this section [amending this section] shall apply to taxable years beginning after December 31, 2006.”
+“The amendment made by subsection (a) [amending this section] shall apply to taxable years beginning after December 31, 2005.”
+“Section 105 of the Working Families Tax Relief Act of 2004 [section 105 of Pub. L. 108-311, set out as a note under section 1 of this title] (relating to application of EGTRRA sunset to this title [probably means title I of Pub. L. 108-311, see Tables for classification]) shall not apply to section 104(b) of such Act [amending this section].”
+“The amendments made by subsection (b) [amending this section] shall apply to taxable years ending after the date of the enactment of this Act [Oct. 4, 2004].”
+“The amendment made by this subsection [amending this section] shall take effect as if included in section 474 of the Tax Reform Act of 1984 [Pub. L. 98-369].”
+“(1) In general.⁠—Except as provided in paragraph (2), the amendments made by this section [amending this section and section 6213 of this title] shall apply to taxable years beginning after December 31, 2001.
+“(2) Subsection (g).⁠—The amendment made by subsection (g) [amending section 6213 of this title] shall take effect on January 1, 2004.”
+“The amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 1999.”
+“(1) Eligible individuals.⁠—The amendment made by subsection (a) [amending this section] shall take effect as if included in the amendments made by section 451 of the Personal Responsibility and Work Opportunity Reconciliation Act of 1996 [Pub. L. 104-193].
+“(2) Qualifying children.⁠—The amendments made by subsection (b) [amending this section] shall take effect as if included in the amendments made by section 11111 of Revenue Reconciliation Act of 1990 [Pub. L. 101-508].”
+“(1) The amendments made by subsection (a) [amending this section and sections 6213 and 6695 of this title] shall apply to taxable years beginning after December 31, 1996.
+“(2) The amendments made by subsections (b), (c), and (d) [amending this section] shall apply to taxable years beginning after December 31, 1997.”
+“The amendments made by this section [amending this section and section 6213 of this title] shall apply with respect to returns the due date for which (without regard to extensions) is more than 30 days after the date of the enactment of this Act [Aug. 22, 1996].”
+“(1) In general.⁠—Except as provided in paragraph (2), the amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 1995.
+“(2) Advance payment individuals.⁠—In the case of any individual who on or before June 26, 1996, has in effect an earned income eligibility certificate for the individual’s taxable year beginning in 1996, the amendments made by this section shall apply to taxable years beginning after December 31, 1996.”
+“(1) In general.⁠—Except as provided in paragraph (2), the amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 1995.
+“(2) Advance payment individuals.⁠—In the case of any individual who on or before June 26, 1996, has in effect an earned income eligibility certificate for the individual’s taxable year beginning in 1996, the amendments made by this section shall apply to taxable years beginning after December 31, 1996.”
+“The amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 1995.”
+“The amendment made by subsection (a) [amending this section] shall apply to taxable years beginning after December 31, 1994.”
+“The amendment made by subsection (a) [amending this section] shall apply to taxable years beginning after December 31, 1994.”
+“The amendment made by subsection (a) [amending this section] shall apply to taxable years beginning after December 31, 1993.”
+“(1) In general.⁠—Except as provided in paragraph (2), the amendments made by this section [amending this section and section 6109 of this title] shall apply to returns for taxable years beginning after December 31, 1994.
+“(2) Exception.⁠—The amendments made by this section shall not apply to⁠—
+    “(A) returns for taxable years beginning in 1995 with respect to individuals who are born after October 31, 1995, and
+    “(B) returns for taxable years beginning in 1996 with respect to individuals who are born after November 30, 1996.”
+“The amendments made by this section [amending this section and sections 162, 213, and 3507 of this title] shall apply to taxable years beginning after December 31, 1993.”
+“The amendments made by this section [amending this section and sections 162, 213, and 3507 of this title] shall apply to taxable years beginning after December 31, 1990.”
+“The amendments made by this section [amending sections 32 and 3507 of this title] shall apply to taxable years beginning after December 31, 1984.”
+“The amendment made by subsection (a)(1) [amending this section] shall apply to taxable years beginning after December 31, 1977.”
+“Except as otherwise provided in title I, any amendment made by title I [see Tables for classification] shall take effect as if it had been included in the provision of the Revenue Act of 1978 [Pub. L. 95-600, see Tables for classification] to which such amendment relates.”
+“The amendments made by this section [amending this section] shall apply to taxable years beginning after December 31, 1978.”
+“The amendments made by subsections (a) and (d) [amending this section and section 6012 of this title] shall apply to taxable years beginning after December 31, 1978.”
+“The amendments made by subsection (a) [amending sections 43 [now 32] and 6096 of this title] shall apply to taxable years ending after December 31, 1975, and shall cease to apply to taxable years ending after December 31, 1978. The amendments made by subsection (c) [amending this section] shall apply to taxable years ending after December 31, 1975. The amendments made by subsection (b) [amending sections 141 and 6012 of this title] shall apply to taxable years ending after December 31, 1975. The amendments made by subsection (d) [amending section 3402 of this title] shall apply to wages paid after September 14, 1976.”
+“The amendments made by this section [amending sections 43 [now 32], 141, 3402, and 6012 of this title and provisions set out as notes under sections 42 and 43 [now 32] of this title] (other than by subsection (d) [enacting provisions set out as a note under this section]) apply to taxable years ending after December 31, 1975, and before January 1, 1978. Subsection (d) applies to taxable years ending after December 31, 1975.”
+“The amendments made by section 204 [enacting this section and amending sections 6201 and 6401 of this title] shall apply to taxable years beginning after December 31, 1974.”
+“As soon as practicable, the Secretary of the Treasury (or the Secretary’s delegate) shall develop and implement procedures to use information returns under section 6050S (relating to returns relating to higher education tuition and related expenses) to check the status of individuals as specified students for purposes of section 32(n)(1)(B)(ii) of the Internal Revenue Code of 1986 (as added by this section).”
+“(a) In General.⁠—If the earned income of the taxpayer for the taxpayer’s first taxable year beginning in 2021 is less than the earned income of the taxpayer for the taxpayer’s first taxable year beginning in 2019, the credit allowed under section 32 of the Internal Revenue Code of 1986 may, at the election of the taxpayer, be determined by substituting⁠—
+    “(1) such earned income for the taxpayer’s first taxable year beginning in 2019, for
+    “(2) such earned income for the taxpayer’s first taxable year beginning in 2021.
+“(b) Earned Income.⁠—
+    “(1) In general.⁠—For purposes of this section, the term ‘earned income’ has the meaning given such term under section 32(c) of the Internal Revenue Code of 1986.
+    “(2) Application to joint returns.⁠—For purposes of subsection (a), in the case of a joint return, the earned income of the taxpayer for the first taxable year beginning in 2019 shall be the sum of the earned income of each spouse for such taxable year.
+“(c) Special Rules.⁠—
+    “(1) Errors treated as mathematical errors.⁠—For purposes of section 6213 of the Internal Revenue Code of 1986, an incorrect use on a return of earned income pursuant to subsection (a) shall be treated as a mathematical or clerical error.
+    “(2) No effect on determination of gross income, etc.⁠—Except as otherwise provided in this subsection, the Internal Revenue Code of 1986 shall be applied without regard to any substitution under subsection (a).
+“(d) Treatment of Certain Possessions.⁠—
+    “(1) Payments to possessions with mirror code tax systems.⁠—The Secretary of the Treasury shall pay to each possession of the United States which has a mirror code tax system amounts equal to the loss (if any) to that possession by reason of the application of the provisions of this section (other than this subsection) with respect to section 32 of the Internal Revenue Code of 1986. Such amounts shall be determined by the Secretary of the Treasury based on information provided by the government of the respective possession.
+    “(2) Payments to other possessions.⁠—The Secretary of the Treasury shall pay to each possession of the United States which does not have a mirror code tax system amounts estimated by the Secretary of the Treasury as being equal to the aggregate benefits (if any) that would have been provided to residents of such possession by reason of the provisions of this section (other than this subsection) with respect to section 32 of the Internal Revenue Code of 1986 if a mirror code tax system had been in effect in such possession. The preceding sentence shall not apply unless the respective possession has a plan, which has been approved by the Secretary of the Treasury, under which such possession will promptly distribute such payments to its residents.
+    “(3) Mirror code tax system.⁠—For purposes of this section, the term ‘mirror code tax system’ means, with respect to any possession of the United States, the income tax system of such possession if the income tax liability of the residents of such possession under such system is determined by reference to the income tax laws of the United States as if such possession were the United States.
+    “(4) Treatment of payments.⁠—For purposes of section 1324 of title 31, United States Code, the payments under this section shall be treated in the same manner as a refund due from a credit provision referred to in subsection (b)(2) of such section.”
+“(a) In General.⁠—If the earned income of the taxpayer for the taxpayer’s first taxable year beginning in 2020 is less than the earned income of the taxpayer for the preceding taxable year, the credits allowed under sections 24(d) and 32 of the Internal Revenue Code of 1986 may, at the election of the taxpayer, be determined by substituting⁠—
+    “(1) such earned income for the preceding taxable year, for
+    “(2) such earned income for the taxpayer’s first taxable year beginning in 2020.
+“(b) Earned Income.⁠—
+    “(1) In general.⁠—For purposes of this section, the term ‘earned income’ has the meaning given such term under section 32(c) of the Internal Revenue Code of 1986.
+    “(2) Application to joint returns.⁠—For purposes of subsection (a), in the case of a joint return, the earned income of the taxpayer for the preceding taxable year shall be the sum of the earned income of each spouse for such preceding taxable year.
+“(c) Special Rules.⁠—
+    “(1) Errors treated as mathematical error.⁠—For purposes of section 6213 of the Internal Revenue Code of 1986, an incorrect use on a return of earned income pursuant to subsection (a) shall be treated as a mathematical or clerical error.
+    “(2) No effect on determination of gross income, etc.⁠—Except as otherwise provided in this section, the Internal Revenue Code of 1986 shall be applied without regard to any substitution under subsection (a).”
+“(a) Study.⁠—The Internal Revenue Service shall conduct a study, as a part of any program that requires certification (including pre-certification) in order to claim the earned income tax credit under section 32 of the Internal Revenue Code of 1986, on the following matters:
+    “(1) The costs (in time and money) incurred by the participants in the program.
+    “(2) The administrative costs incurred by the Internal Revenue Service in operating the program.
+    “(3) The percentage of individuals included in the program who were not certified for the credit, including the percentage of individuals who were not certified due to⁠—
+        “(A) ineligibility for the credit; and
+        “(B) failure to complete the requirements for certification.
+    “(4) The percentage of individuals to whom paragraph (3)(B) applies who were⁠—
+        “(A) otherwise eligible for the credit; and
+        “(B) otherwise ineligible for the credit.
+    “(5) The percentage of individuals to whom paragraph (3)(B) applies who⁠—
+        “(A) did not respond to the request for certification; and
+        “(B) responded to such request but otherwise failed to complete the requirements for certification.
+    “(6) The reasons⁠—
+        “(A) for which individuals described in paragraph (5)(A) did not respond to requests for certification; and
+        “(B) for which individuals described in paragraph (5)(B) had difficulty in completing the requirements for certification.
+    “(7) The characteristics of those individuals who were denied the credit due to⁠—
+        “(A) failure to complete the requirements for certification; and
+        “(B) ineligibility for the credit.
+    “(8) The impact of the program on non-English speaking participants.
+    “(9) The impact of the program on homeless and other highly transient individuals.
+“(b) Report.⁠—
+    “(1) Preliminary report.⁠—Not later than July 30, 2004, the Commissioner of the Internal Revenue Service shall submit to Congress a preliminary report on the study conducted under subsection (a).
+    “(2) Final report.⁠—Not later than June 30, 2005, the Commissioner of the Internal Revenue Service shall submit to Congress a final report detailing the findings of the study conducted under subsection (a).”
+“The Secretary of the Treasury is directed to require, under regulations, employers to notify any employee who has not had any tax withheld from wages (other than an employee whose wages are exempt from withholding pursuant to section 3402(n) of the Internal Revenue Code of 1986) that such employee may be eligible for a refund because of the earned income credit.”
+“Any refund of Federal income taxes made to any individual by reason of section 43 [now 32] of the Internal Revenue Code of 1986 [formerly I.R.C. 1954] (relating to earned income credit), and any payment made by an employer under [former] section 3507 of such Code (relating to advance payment of earned income credit) shall not be taken into account in any year ending before 1980 as income or receipts for purposes of determining the eligibility, for the month in which such refund is made or any month thereafter of such individual or any other individual for benefits or assistance, or the amount or extent of benefits or assistance, under any Federal program or under any State or local program financed in whole or in part with Federal funds, but only if such individual (or the family unit of which he is a member) is a recipient of benefits or assistance under such a program for the month before the month in which such refund is made.”
+“Subsection (f) [amending section 2(d) of Pub. L. 94-164, set out above] shall take effect on the date of enactment of this Act [Nov. 6, 1978].”

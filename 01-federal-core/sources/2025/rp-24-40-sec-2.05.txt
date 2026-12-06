@@ -1,0 +1,18 @@
+Document: Rev. Proc. 2024-40, section 2.05 "Child Tax Credit" (excerpt)
+Source: https://www.irs.gov/pub/irs-drop/rp-24-40.pdf
+Full document saved alongside as: rp-24-40.pdf
+Retrieved: 2026-12-06 (excerpt taken from the saved PDF)
+Note: This revenue procedure was issued before Public Law 119-21. As
+amended by that law (section 70104(c)-(d), saved as
+pl-119-21-sec-70104.txt), 26 U.S.C. 24(i)(1) and (i)(3) increase the
+$1,400 of § 24(h)(5) for taxable years beginning after 2024 by the
+cost-of-living adjustment with 2017 as the base year, rounded to the next
+lowest multiple of $100. The 2025 Schedule 8812 (line 16b, "x $1,700")
+and its instructions ("The maximum amount of ACTC for each qualifying
+child is $1,700"), both issued after Public Law 119-21, use the same
+$1,700.
+========================================================================
+
+.05 Child Tax Credit. For taxable years beginning in 2025, the amount used
+in § 24(d)(1)(A) to determine the amount of credit under § 24 that may be
+refundable is $1,700.

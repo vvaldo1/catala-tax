@@ -9,11 +9,15 @@ code can be checked against the law next to it.
 
 ## Status
 
-Stage 1 (federal core) covers the standard deduction (including the
-additional amounts for age 65+ and blindness), the senior deduction,
-taxable income for non-itemizers, and income tax using the IRS Tax Table and
-rate tables. See [01-federal-core/PROGRESS.md](01-federal-core/PROGRESS.md)
-for details, test counts, and what is not covered yet.
+Stage 1 (federal core) covers adjusted gross income (wages, interest,
+dividends, other income, and three adjustments), the standard deduction
+(including the additional amounts for age 65+ and blindness), the senior
+deduction, taxable income for non-itemizers, income tax using the IRS Tax
+Table and rate tables, the child tax credit and credit for other
+dependents, the refundable additional child tax credit (Schedule 8812 Part
+II-A), and total tax, payments, and the refund or amount owed on Form 1040.
+See [01-federal-core/PROGRESS.md](01-federal-core/PROGRESS.md) for details,
+test counts, and what is not covered yet.
 
 ## How to run
 

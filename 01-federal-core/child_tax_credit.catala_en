@@ -1,4 +1,4 @@
-# Child tax credit and credit for other dependents (nonrefundable) — tax year 2025
+# Child tax credit, credit for other dependents, and additional child tax credit — tax year 2025
 
 > Module Child_tax_credit
 
@@ -13,13 +13,21 @@ Sources (all saved in `sources/2025/`):
   apply to taxable years beginning after December 31, 2024".
 - 26 U.S.C. § 26: `26-usc-26.txt` (retrieved 2026-12-06 from
   https://uscode.house.gov/us/usc/t26/s26/).
-- Schedule 8812 (Form 1040) (2025), Part I: `f1040s8-2025.pdf`, and its
-  instructions, including Credit Limit Worksheet A: `i1040s8-2025.pdf`
-  (from https://www.irs.gov/pub/irs-prior/).
+- Schedule 8812 (Form 1040) (2025), Parts I and II-A: `f1040s8-2025.pdf`,
+  and its instructions, including Credit Limit Worksheet A:
+  `i1040s8-2025.pdf` (from https://www.irs.gov/pub/irs-prior/).
+- Rev. Proc. 2024-40, section 2.05 (the 2025 refundable amount per child):
+  `rp-24-40-sec-2.05.txt`, excerpt of `rp-24-40.pdf`.
+- 26 U.S.C. § 32 (definition of earned income): `26-usc-32.txt`
+  (retrieved 2026-12-06 from https://uscode.house.gov/us/usc/t26/s32/).
 
 Scope of this file: the nonrefundable child tax credit and credit for other
-dependents (Schedule 8812 lines 4 through 14). Not covered: the refundable
-additional child tax credit (Parts II-A and II-B), Credit Limit Worksheet B,
+dependents (Schedule 8812 lines 4 through 14) and the refundable additional
+child tax credit of Part II-A (lines 16a through 20, and line 27). Not
+covered: Part II-B (three or more qualifying children, social security
+taxes; § 24(d)(1)(B)(ii)), bona fide residents of Puerto Rico, nontaxable
+combat pay (line 18b; § 24(d)(1), last sentence), filers of Form 2555
+(§ 24(d)(3)), earned income other than wages, Credit Limit Worksheet B,
 other taxes and credits that change the tax limit, the exclusions added to
 modified AGI (lines 2a–2c), who counts as a qualifying child or dependent
 (§§ 24(c), 152; the counts are inputs), and § 24(e)(2), (f) and (g).
@@ -35,28 +43,37 @@ declaration scope ChildTaxCredit:
   context number_of_qualifying_children content integer
   context number_of_other_dependents content integer
   context taxpayer_ssn_requirement_met content boolean
+  context earned_income content money
   internal children_allowed_child_credit content integer
   internal dependents_allowed_partial_credit content integer
   internal threshold_amount content money
   internal reduction content money
+  internal unused_credit content money
+  internal credit_before_earned_income_limit content money
   output credit_before_phase_out content money
   output credit_after_phase_out content money
   output nonrefundable_credit content money
+  output refundable_maximum content money
+  output earned_income_amount content money
+  output additional_child_tax_credit content money
 ```
 
-Like the other files, this one only models 2025. The counts default to zero
-and the taxpayer's SSN requirement to met; a caller that knows the
-taxpayer's situation sets them.
+Like the other files, this one only models 2025. The counts default to zero,
+the taxpayer's SSN requirement to met, and earned income to zero; a caller
+that knows the taxpayer's situation sets them. Earned income is Schedule
+8812 line 18a; only wages are modeled, so it cannot be negative.
 
 ```catala
 scope ChildTaxCredit:
   assertion taxable_year = 2025
   assertion number_of_qualifying_children >= 0
   assertion number_of_other_dependents >= 0
+  assertion earned_income >= $0
 
   definition number_of_qualifying_children equals 0
   definition number_of_other_dependents equals 0
   definition taxpayer_ssn_requirement_met equals true
+  definition earned_income equals $0
 ```
 
 The input `number_of_qualifying_children` counts qualifying children under
@@ -197,4 +214,124 @@ scope ChildTaxCredit:
 
   definition nonrefundable_credit equals
     Money.min of credit_after_phase_out, tax_liability
+```
+
+## 26 U.S.C. § 24(d) — Portion of credit refundable
+
+(1) In general.—The aggregate credits allowed to a taxpayer under subpart C
+shall be increased by the lesser of—
+(A) the credit which would be allowed under this section without regard to
+this subsection and the limitation under section 26(a) or
+(B) the amount by which the aggregate amount of credits allowed by this
+subpart (determined without regard to this subsection) would increase if
+the limitation imposed by section 26(a) were increased by the greater of—
+(i) 15 percent of so much of the taxpayer's earned income (within the
+meaning of section 32) which is taken into account in computing taxable
+income for the taxable year as exceeds $3,000, or
+(ii) in the case of a taxpayer with 3 or more qualifying children, the
+excess (if any) of—
+(I) the taxpayer's social security taxes for the taxable year, over
+(II) the credit allowed under section 32 for the taxable year.
+
+§ 24(h)(5) Maximum amount of refundable credit: The amount determined under
+subsection (d)(1)(A) with respect to any qualifying child shall not exceed
+$1,400, and such subsection shall be applied without regard to paragraph (4)
+of this subsection.
+
+§ 24(i)(1): In the case of a taxable year beginning after 2024, the $1,400
+amount in subsection (h)(5) shall be increased by [the cost-of-living
+adjustment, base year 2017, rounded under § 24(i)(3) to the next lowest
+multiple of $100]. Rev. Proc. 2024-40 § 2.05: "For taxable years beginning in
+2025, the amount used in § 24(d)(1)(A) to determine the amount of credit under
+§ 24 that may be refundable is $1,700."
+
+§ 24(h)(6) Earned income threshold for refundable credit: Subsection
+(d)(1)(B)(i) shall be applied by substituting "$2,500" for "$3,000".
+
+The computation follows Schedule 8812 Part II-A (2025), which carries these
+rules out line by line.
+
+Line 16a: "Subtract line 14 from line 12. If zero, stop here; you cannot take
+the additional child tax credit." This is the credit left unused by the
+§ 26(a) limit: the increase in allowed credits that (d)(1)(B) measures can
+never be more than this. (Line 14 is never more than line 12.)
+
+```catala
+scope ChildTaxCredit:
+  definition unused_credit equals
+    credit_after_phase_out - nonrefundable_credit
+```
+
+Line 16b: "Number of qualifying children under age 17 with the required
+social security number: [...] x $1,700. Enter the result. If zero, stop
+here; you cannot claim the additional child tax credit." TIP: "The number of
+children you use for this line is the same as the number of children you
+used for line 4." So the children used are those allowed the $2,200 credit
+after § 24(h)(7); children without the required SSN count only toward the
+$500 credit, which § 24(h)(5) makes non-refundable ("without regard to
+paragraph (4)").
+
+```catala
+scope ChildTaxCredit:
+  definition refundable_maximum equals
+    $1,700 * (decimal of children_allowed_child_credit)
+```
+
+Line 17: "Enter the smaller of line 16a or line 16b."
+
+Decision recorded here: the form and a literal reading of the statute can
+differ. Line 16a includes the unused part of the $500 credit for other
+dependents, and line 12 has had the whole income phase-out (line 11) taken
+from the combined credit. Read literally, § 24(h)(5) computes (d)(1)(A)
+without the $500 credits, so the phase-out would come out of the children's
+$2,200 credits alone. The two differ only when there are other dependents
+and the phase-out applies (example: one child, four other dependents, a
+phase-out of $2,000, no tax: the form gives $1,700, the literal statute
+$200). This file follows the form, as the IRS computes it; the test
+`TestActcFormNotStatuteOtherDependentsInPhaseOut` covers this case.
+
+```catala
+scope ChildTaxCredit:
+  definition credit_before_earned_income_limit equals
+    Money.min of unused_credit, refundable_maximum
+```
+
+Line 18a: "Earned income (see instructions)." The input `earned_income`.
+§ 32(c)(2)(A)(i): the term "earned income" means "wages, salaries, tips, and
+other employee compensation, but only if such amounts are includible in
+gross income for the taxable year" (plus net earnings from self-employment,
+not modeled). Line 18b (nontaxable combat pay) is not modeled.
+
+Line 19: "Is the amount on line 18a more than $2,500? No. Leave line 19 blank
+and enter -0- on line 20. Yes. Subtract $2,500 from the amount on line 18a."
+Line 20: "Multiply the amount on line 19 by 15% (0.15) and enter the result."
+Cents are kept; neither the statute nor these lines round.
+
+```catala
+scope ChildTaxCredit:
+  definition earned_income_amount equals
+    (Money.positive of (earned_income - $2,500)) * 15%
+```
+
+After line 20: "On line 16b, is the amount $5,100 or more? No. If you are a
+bona fide resident of Puerto Rico, go to line 21. Otherwise, skip Part II-B
+and enter the smaller of line 17 or line 20 on line 27. Yes. If line 20 is
+equal to or more than line 17, skip Part II-B and enter the amount from line
+17 on line 27. Otherwise, go to line 21."
+
+Part II-B (§ 24(d)(1)(B)(ii)) and Puerto Rico residents are not modeled: line
+27 is always the smaller of line 17 and line 20. That is exactly the form's
+answer with fewer than three qualifying children (for filers who are not
+bona fide residents of Puerto Rico), and with three or more whenever line 20
+is at least line 17. Otherwise Part II-B's line 26 (the larger of line 20
+and line 25) can only raise the result, so the amount here may be too low,
+never too high.
+
+Line 27: "This is your additional child tax credit. Enter this amount on
+Form 1040, 1040-SR, or 1040-NR, line 28."
+
+```catala
+scope ChildTaxCredit:
+  definition additional_child_tax_credit equals
+    Money.min of credit_before_earned_income_limit, earned_income_amount
 ```
